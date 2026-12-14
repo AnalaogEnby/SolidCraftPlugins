@@ -1,0 +1,27 @@
+[
+  {
+    "test": "two_upper_mouths_lower_fillets",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "effective_designation": "M8.3x1.25",
+        "actual_length_mm": 18.0,
+        "blank_prepared": false,
+        "lead_in": true,
+        "lead_depth_mm": 0.7667933262674718
+      },
+      {
+        "body": "Part",
+        "effective_designation": "M8.3x1.25",
+        "actual_length_mm": 18.0,
+        "blank_prepared": false,
+        "lead_in": true,
+        "lead_depth_mm": 0.7667933262674718
+      }
+    ],
+    "undo_steps": 1,
+    "volume_before": 33986.60863853412,
+    "volume_after": 34176.08671037866
+  }
+]

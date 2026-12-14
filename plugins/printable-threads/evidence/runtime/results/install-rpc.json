@@ -1,0 +1,156 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2024-11-05",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "printable-threads-v03-tests",
+          "version": "0.3.0"
+        }
+      }
+    },
+    "response": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "capabilities": {
+          "resources": {
+            "listChanged": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `list_commands {\"filter\": word}` gives ids and one-line parameter docs (never unfiltered: it also takes prefix, panel, compact: true and limit); `describe_command` gives one command's docs and schemas.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, `check_parameters {\"set\": {name: value}}` tries the values and puts the design back (volume, errors, cylinder axes), or change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result. Backend: headless in-process SolidCraft session.",
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "solidcraft",
+          "title": "SolidCraft",
+          "version": "0.42.0"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "plugin.install",
+          "params": {
+            "path": "/workspace/work/printable-threads-v03/dist/solidcraft-printable-threads-0.3.0.zip",
+            "dry_run": true
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"capabilities\": [\n    \"commands@0.1\"\n  ],\n  \"commands\": [\n    \"document.inspect\",\n    \"expr.evaluate\",\n    \"model.edges\",\n    \"model.faces\",\n    \"select.clear\",\n    \"select.set\",\n    \"selection.get\",\n    \"solid.cone\",\n    \"solid.offset_face\",\n    \"solid.thread\",\n    \"timeline.delete\",\n    \"timeline.redefine\"\n  ],\n  \"description\": \"Automatically detect internal and external cylinders, create matching metric threads, choose Top/Bottom starts and optional 45-degree lead-ins.\",\n  \"entries\": [\n    \"solidcraft-printable-threads.thread\"\n  ],\n  \"folder\": \"/workspace/work/integration-v03/data/solidcraft/plugins/solidcraft-printable-threads\",\n  \"id\": \"solidcraft-printable-threads\",\n  \"installed\": false,\n  \"name\": \"Printable Threads\",\n  \"permissions\": {\n    \"clock\": false,\n    \"command_groups\": [],\n    \"files\": [],\n    \"net\": false\n  },\n  \"version\": \"0.3.0\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "plugin.install",
+          "params": {
+            "path": "/workspace/work/printable-threads-v03/dist/solidcraft-printable-threads-0.3.0.zip",
+            "replace": true
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"capabilities\": [\n    \"commands@0.1\"\n  ],\n  \"commands\": [\n    \"document.inspect\",\n    \"expr.evaluate\",\n    \"model.edges\",\n    \"model.faces\",\n    \"select.clear\",\n    \"select.set\",\n    \"selection.get\",\n    \"solid.cone\",\n    \"solid.offset_face\",\n    \"solid.thread\",\n    \"timeline.delete\",\n    \"timeline.redefine\"\n  ],\n  \"description\": \"Automatically detect internal and external cylinders, create matching metric threads, choose Top/Bottom starts and optional 45-degree lead-ins.\",\n  \"entries\": [\n    \"solidcraft-printable-threads.thread\"\n  ],\n  \"folder\": \"/workspace/work/integration-v03/data/solidcraft/plugins/solidcraft-printable-threads\",\n  \"id\": \"solidcraft-printable-threads\",\n  \"installed\": true,\n  \"name\": \"Printable Threads\",\n  \"permissions\": {\n    \"clock\": false,\n    \"command_groups\": [],\n    \"files\": [],\n    \"net\": false\n  },\n  \"version\": \"0.3.0\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "engine.describe",
+          "params": {
+            "command": "solidcraft-printable-threads.thread"
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 4,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"effect\": \"edit\",\n  \"id\": \"solidcraft-printable-threads.thread\",\n  \"input\": {\n    \"additionalProperties\": false,\n    \"properties\": {\n      \"approval\": {\n        \"type\": \"string\"\n      },\n      \"params\": {\n        \"properties\": {\n          \"clearance\": {\n            \"default\": \"0.35\",\n            \"description\": \"Applied only to internal cylinders. Number/expression or auto = calibrated0.35mm capped at half profile depth. Only M60x3 has print feedback.\",\n            \"maxLength\": 4096,\n            \"minLength\": 1,\n            \"title\": \"Internal radial clearance\",\n            \"type\": \"string\"\n          },\n          \"diameter\": {\n            \"default\": \"60\",\n            \"description\": \"Millimetres, length expression, or auto. Mixed auto selection uses the external cylinder diameter as common nominal size.\",\n            \"maxLength\": 4096,\n            \"minLength\": 1,\n            \"title\": \"Nominal diameter\",\n            \"type\": \"string\"\n          },\n          \"external_clearance\": {\n            \"default\": \"0\",\n            \"description\": \"Applied only to external cylinders. Positive values shrink the whole selected shaft before threading. auto uses0.\",\n            \"maxLength\": 4096,\n            \"minLength\": 1,\n            \"title\": \"External radial clearance\",\n            \"type\": \"string\"\n          },\n          \"external_start\": {\n            \"default\": \"Same as Start\",\n            \"description\": \"For a part with female thread above and male thread below, choose Start Top and External start Bottom.\",\n            \"enum\": [\n              \"Same as Start\",\n              \"Top\",\n              \"Bottom\",\n              \"Picked end\"\n            ],\n            \"title\": \"External start override\",\n            \"type\": \"string\"\n          },\n          \"lead_depth\": {\n            \"default\": \"auto\",\n            \"description\": \"auto =0.613435 times pitch. Explicit parameter expressions remain linked to the native feature.\",\n            \"maxLength\": 4096,\n            \"minLength\": 1,\n            \"title\": \"Lead-in depth\",\n            \"type\": \"string\"\n          },\n          \"lead_in\": {\n            \"default\": false,\n            \"description\": \"Add lead-in at the selected start end. The chosen end must be a free opening/end.\",\n            \"title\": \"45-degree lead-in\",\n            \"type\": \"boolean\"\n          },\n          \"length\": {\n            \"default\": \"20\",\n            \"description\": \"Millimetres, persistent native expression, or auto for full selected face. Limited length starts at the explicitly chosen end.\",\n            \"maxLength\": 4096,\n            \"minLength\": 1,\n            \"title\": \"Thread length\",\n            \"type\": \"string\"\n          },\n          \"pitch\": {\n            \"default\": \"3\",\n            \"description\": \"Millimetres, expression, or auto ISO coarse pitch. M60 coarse is5.5; for M60x3 keep3.\",\n            \"maxLength\": 4096,\n            \"minLength\": 1,\n            \"title\": \"Pitch\",\n            \"type\": \"string\"\n          },\n          \"sizing\": {\n            \"default\": \"Manual\",\n            \"description\": \"Manual uses the fields below (individual fields can also say auto). Auto computes diameter, ISO coarse pitch, full length and clearance when Run is clicked; SolidCraft0.42 cannot prefill an open plugin dialog.\",\n            \"enum\": [\n              \"Manual\",\n              \"Auto\"\n            ],\n            \"title\": \"Sizing mode\",\n            \"type\": \"string\"\n          },\n          \"start\": {\n            \"default\": \"Top\",\n            \"description\": \"Top = larger world Z; for horizontal axes, larger Y then X. Bottom is the opposite. Picked end uses the near end. Applies to each cylinder independently.\",\n            \"enum\": [\n              \"Top\",\n              \"Bottom\",\n              \"Picked end\"\n            ],\n            \"title\": \"Start end\",\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"sizing\",\n          \"start\",\n          \"diameter\",\n          \"pitch\",\n          \"length\",\n          \"clearance\",\n          \"external_clearance\",\n          \"lead_in\",\n          \"lead_depth\",\n          \"external_start\"\n        ],\n        \"type\": \"object\"\n      }\n    },\n    \"required\": [\n      \"approval\",\n      \"params\"\n    ],\n    \"type\": \"object\"\n  },\n  \"label\": \"thread\",\n  \"output\": {},\n  \"params\": \"approval, params: declared entry inputs\",\n  \"slots\": [\n    {\n      \"kind\": \"menu\",\n      \"name\": \"Printable thread\"\n    },\n    {\n      \"kind\": \"ribbon\",\n      \"name\": \"Printable thread\"\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "plugin.inspect",
+          "params": {
+            "path": "/workspace/work/integration-v03/data/solidcraft/plugins/solidcraft-printable-threads"
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"approval\": \"928fa393f360ae5d9dc68f9901737ca1e387e1f1b4a0a830e94b850d3b012afe\",\n  \"host_limits\": {\n    \"max_fuel\": 100000000000,\n    \"max_memory_mib\": 128\n  },\n  \"manifest\": {\n    \"capabilities\": [\n      \"commands@0.1\"\n    ],\n    \"description\": \"Automatically detect internal and external cylinders, create matching metric threads, choose Top/Bottom starts and optional 45-degree lead-ins.\",\n    \"id\": \"solidcraft-printable-threads\",\n    \"name\": \"Printable Threads\",\n    \"runtime\": {\n      \"commands\": [\n        \"document.inspect\",\n        \"expr.evaluate\",\n        \"model.edges\",\n        \"model.faces\",\n        \"select.clear\",\n        \"select.set\",\n        \"selection.get\",\n        \"solid.cone\",\n        \"solid.offset_face\",\n        \"solid.thread\",\n        \"timeline.delete\",\n        \"timeline.redefine\"\n      ],\n      \"entries\": [\n        {\n          \"effect\": \"edit\",\n          \"input_schema\": {\n            \"properties\": {\n              \"clearance\": {\n                \"default\": \"0.35\",\n                \"description\": \"Applied only to internal cylinders. Number/expression or auto = calibrated0.35mm capped at half profile depth. Only M60x3 has print feedback.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Internal radial clearance\",\n                \"type\": \"string\"\n              },\n              \"diameter\": {\n                \"default\": \"60\",\n                \"description\": \"Millimetres, length expression, or auto. Mixed auto selection uses the external cylinder diameter as common nominal size.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Nominal diameter\",\n                \"type\": \"string\"\n              },\n              \"external_clearance\": {\n                \"default\": \"0\",\n                \"description\": \"Applied only to external cylinders. Positive values shrink the whole selected shaft before threading. auto uses0.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"External radial clearance\",\n                \"type\": \"string\"\n              },\n              \"external_start\": {\n                \"default\": \"Same as Start\",\n                \"description\": \"For a part with female thread above and male thread below, choose Start Top and External start Bottom.\",\n                \"enum\": [\n                  \"Same as Start\",\n                  \"Top\",\n                  \"Bottom\",\n                  \"Picked end\"\n                ],\n                \"title\": \"External start override\",\n                \"type\": \"string\"\n              },\n              \"lead_depth\": {\n                \"default\": \"auto\",\n                \"description\": \"auto =0.613435 times pitch. Explicit parameter expressions remain linked to the native feature.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Lead-in depth\",\n                \"type\": \"string\"\n              },\n              \"lead_in\": {\n                \"default\": false,\n                \"description\": \"Add lead-in at the selected start end. The chosen end must be a free opening/end.\",\n                \"title\": \"45-degree lead-in\",\n                \"type\": \"boolean\"\n              },\n              \"length\": {\n                \"default\": \"20\",\n                \"description\": \"Millimetres, persistent native expression, or auto for full selected face. Limited length starts at the explicitly chosen end.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Thread length\",\n                \"type\": \"string\"\n              },\n              \"pitch\": {\n                \"default\": \"3\",\n                \"description\": \"Millimetres, expression, or auto ISO coarse pitch. M60 coarse is5.5; for M60x3 keep3.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Pitch\",\n                \"type\": \"string\"\n              },\n              \"sizing\": {\n                \"default\": \"Manual\",\n                \"description\": \"Manual uses the fields below (individual fields can also say auto). Auto computes diameter, ISO coarse pitch, full length and clearance when Run is clicked; SolidCraft0.42 cannot prefill an open plugin dialog.\",\n                \"enum\": [\n                  \"Manual\",\n                  \"Auto\"\n                ],\n                \"title\": \"Sizing mode\",\n                \"type\": \"string\"\n              },\n              \"start\": {\n                \"default\": \"Top\",\n                \"description\": \"Top = larger world Z; for horizontal axes, larger Y then X. Bottom is the opposite. Picked end uses the near end. Applies to each cylinder independently.\",\n                \"enum\": [\n                  \"Top\",\n                  \"Bottom\",\n                  \"Picked end\"\n                ],\n                \"title\": \"Start end\",\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"sizing\",\n              \"start\",\n              \"diameter\",\n              \"pitch\",\n              \"length\",\n              \"clearance\",\n              \"external_clearance\",\n              \"lead_in\",\n              \"lead_depth\",\n              \"external_start\"\n            ],\n            \"type\": \"object\"\n          },\n          \"name\": \"thread\",\n          \"slots\": [\n            {\n              \"kind\": \"menu\",\n              \"name\": \"Printable thread\"\n            },\n            {\n              \"kind\": \"ribbon\",\n              \"name\": \"Printable thread\"\n            }\n          ]\n        }\n      ],\n      \"limits\": {\n        \"deadline_ms\": 30000,\n        \"fuel\": 1000000000,\n        \"memory_mib\": 64\n      },\n      \"module\": \"plugin.wasm\",\n      \"permissions\": {\n        \"clock\": false,\n        \"command_groups\": [],\n        \"files\": [],\n        \"net\": false\n      }\n    },\n    \"version\": \"0.3.0\"\n  },\n  \"within_host_limits\": true\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]

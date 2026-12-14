@@ -1,0 +1,82 @@
+[
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadDiameter",
+      "expression": 60,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadPitch",
+      "expression": 3,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadClearance",
+      "expression": 0.35,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadLength",
+      "expression": 8,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "ThreadDiameter + 2 * ThreadClearance",
+      "kind": "length",
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "ThreadPitch",
+      "kind": "length",
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "ThreadLength",
+      "kind": "length",
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "UnknownParameter",
+      "kind": "length",
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "3 cm",
+      "kind": "length",
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "ThreadClearance + 1 deg",
+      "kind": "length",
+      "unit": "mm"
+    }
+  }
+]

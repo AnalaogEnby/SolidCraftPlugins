@@ -1,0 +1,57 @@
+[
+  {
+    "command": "document.units",
+    "params": {
+      "units": "in"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadLength",
+      "expression": "8 mm",
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "ThreadLength + 0.1",
+      "kind": "length"
+    }
+  },
+  {
+    "command": "expr.evaluate",
+    "params": {
+      "expression": "20 mm",
+      "kind": "length"
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": "30 mm",
+      "height": "40 mm",
+      "body_name": "Part"
+    }
+  },
+  {
+    "command": "solid.thread",
+    "params": {
+      "face": [
+        30,
+        0,
+        2
+      ],
+      "designation": "M60x3",
+      "length": "ThreadLength + 0.1",
+      "modeled": false
+    }
+  },
+  {
+    "command": "timeline.inspect",
+    "params": {
+      "feature": 2
+    }
+  }
+]

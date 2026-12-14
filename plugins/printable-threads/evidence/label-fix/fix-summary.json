@@ -1,0 +1,168 @@
+[
+  {
+    "test": "fixed_lower_fillet",
+    "passed": true,
+    "closed": true,
+    "one_undo": true,
+    "one_modeled_thread": true,
+    "cone_half_angle": 45.00000000000003,
+    "volume": 5371.228662691471,
+    "reply": {
+      "count": 1,
+      "parameter_links": {
+        "diameter_pitch_clearance": "snapshot at Run; rerun after changes",
+        "lead_depth": "native expression link",
+        "length": "native expression link"
+      },
+      "threads": [
+        {
+          "actual_length_mm": 18.0,
+          "blank_prepared": false,
+          "body": "Part",
+          "effective_designation": "M8.3x1.25",
+          "effective_minor_diameter_mm": 6.946835306586816,
+          "internal_lead_feature": {
+            "bodies": [
+              "Part"
+            ],
+            "changed_bodies": [
+              "Part"
+            ],
+            "created_bodies": [],
+            "feature": 6,
+            "ms": 524.487601,
+            "name": "Printable internal thread lead-in (45 deg)",
+            "removed_bodies": [],
+            "warning": null
+          },
+          "lead_depth_mm": 0.7667933262674718,
+          "lead_in": true,
+          "native": {
+            "feature": 5,
+            "recomputed": 1,
+            "restored": 0,
+            "rolled_back": false,
+            "warning": "narrowed the 8 mm hole to 6.946835 mm (the M8.3x1.25 thread's minor diameter) so the thread has material to cut into"
+          },
+          "native_thread_feature": 5,
+          "nominal_diameter_mm": 8.0,
+          "notes": [],
+          "pitch_mm": 1.25,
+          "radial_clearance_mm": 0.15,
+          "resolved_thread": {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "axis_point": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "Part",
+            "designation": "M8.3x1.25",
+            "end": 20.0,
+            "feature": 5,
+            "form": "metric",
+            "hand": "right",
+            "internal": true,
+            "major_diameter": 8.3,
+            "pitch": 1.25,
+            "radius": 4.0,
+            "start": 2.0,
+            "starts": 1
+          },
+          "source_face_index": 4
+        }
+      ],
+      "version": "0.2.1"
+    }
+  },
+  {
+    "test": "fixed_lower_chamfer",
+    "passed": true,
+    "closed": true,
+    "one_undo": true,
+    "one_modeled_thread": true,
+    "cone_half_angle": 45.00000000000003,
+    "volume": 5369.34220164924,
+    "reply": {
+      "count": 1,
+      "parameter_links": {
+        "diameter_pitch_clearance": "snapshot at Run; rerun after changes",
+        "lead_depth": "native expression link",
+        "length": "native expression link"
+      },
+      "threads": [
+        {
+          "actual_length_mm": 18.0,
+          "blank_prepared": false,
+          "body": "Part",
+          "effective_designation": "M8.3x1.25",
+          "effective_minor_diameter_mm": 6.946835306586816,
+          "internal_lead_feature": {
+            "bodies": [
+              "Part"
+            ],
+            "changed_bodies": [
+              "Part"
+            ],
+            "created_bodies": [],
+            "feature": 6,
+            "ms": 447.622408,
+            "name": "Printable internal thread lead-in (45 deg)",
+            "removed_bodies": [],
+            "warning": null
+          },
+          "lead_depth_mm": 0.7667933262674718,
+          "lead_in": true,
+          "native": {
+            "feature": 5,
+            "recomputed": 1,
+            "restored": 0,
+            "rolled_back": false,
+            "warning": "narrowed the 8 mm hole to 6.946835 mm (the M8.3x1.25 thread's minor diameter) so the thread has material to cut into"
+          },
+          "native_thread_feature": 5,
+          "nominal_diameter_mm": 8.0,
+          "notes": [],
+          "pitch_mm": 1.25,
+          "radial_clearance_mm": 0.15,
+          "resolved_thread": {
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "axis_point": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "body": "Part",
+            "designation": "M8.3x1.25",
+            "end": 20.0,
+            "feature": 5,
+            "form": "metric",
+            "hand": "right",
+            "internal": true,
+            "major_diameter": 8.3,
+            "pitch": 1.25,
+            "radius": 4.0,
+            "start": 2.0,
+            "starts": 1
+          },
+          "source_face_index": 4
+        }
+      ],
+      "version": "0.2.1"
+    }
+  },
+  {
+    "test": "blind_floor_with_far_fillet",
+    "passed": true,
+    "rejected": "plugin: invalid input lead_in: The selected cylinder end is not a verified adjacent planar free hole mouth. Pick its opening end.",
+    "rollback": true
+  }
+]

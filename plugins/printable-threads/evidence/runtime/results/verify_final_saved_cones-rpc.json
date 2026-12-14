@@ -1,0 +1,203 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2024-11-05",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "printable-threads-v03-tests",
+          "version": "0.3.0"
+        }
+      }
+    },
+    "response": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "capabilities": {
+          "resources": {
+            "listChanged": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `list_commands {\"filter\": word}` gives ids and one-line parameter docs (never unfiltered: it also takes prefix, panel, compact: true and limit); `describe_command` gives one command's docs and schemas.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, `check_parameters {\"set\": {name: value}}` tries the values and puts the design back (volume, errors, cylinder axes), or change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result. Backend: headless in-process SolidCraft session.",
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "solidcraft",
+          "title": "SolidCraft",
+          "version": "0.42.0"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "doc.open",
+          "params": {
+            "path": "/workspace/work/integration-v03/results/final_mixed_same_body_lead.sc"
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"errors\": 0,\n  \"features\": 6,\n  \"name\": \"final_mixed_same_body_lead\",\n  \"path\": \"/workspace/work/integration-v03/results/final_mixed_same_body_lead.sc\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "select.set",
+          "params": {
+            "items": [
+              {
+                "type": "face",
+                "body": "Part",
+                "point": [
+                  30.54650635094611,
+                  0,
+                  23.98
+                ]
+              }
+            ]
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"selected\": 1\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "selection.get",
+          "params": {
+            "detail": true
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 4,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 1,\n  \"items\": [\n    {\n      \"area_mm2\": 300.48410955169084,\n      \"body\": \"Part\",\n      \"index\": 27,\n      \"kind\": \"face\",\n      \"name\": \"F8:side\",\n      \"name_exact\": false,\n      \"perimeter_mm\": 461.9041202481433,\n      \"planar\": false,\n      \"point\": [\n        30.54650635094611,\n        0.0,\n        23.98\n      ],\n      \"surface\": {\n        \"apex\": [\n          -1.5654144647214546e-14,\n          -3.7058107003768013e-13,\n          -6.56650635094622\n        ],\n        \"axis\": [\n          -5.5958223639228095e-30,\n          1.2065648228289037e-14,\n          1.0\n        ],\n        \"half_angle_deg\": 44.99999999999989,\n        \"type\": \"cone\"\n      },\n      \"type\": \"face\"\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "select.set",
+          "params": {
+            "items": [
+              {
+                "type": "face",
+                "body": "Part",
+                "point": [
+                  28.17969601695807,
+                  0,
+                  -19.98
+                ]
+              }
+            ]
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"selected\": 1\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "selection.get",
+          "params": {
+            "detail": true
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 6,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 1,\n  \"items\": [\n    {\n      \"area_mm2\": 233.07630523948453,\n      \"body\": \"Part\",\n      \"index\": 37,\n      \"kind\": \"face\",\n      \"name\": \"F10:face:37\",\n      \"name_exact\": false,\n      \"perimeter_mm\": 443.4445725359771,\n      \"planar\": false,\n      \"point\": [\n        28.17969601695807,\n        0.0,\n        -19.98\n      ],\n      \"surface\": {\n        \"apex\": [\n          2.2380362754913537e-13,\n          -1.632027846198976e-14,\n          -48.15969601695808\n        ],\n        \"axis\": [\n          -7.884576260199255e-15,\n          -1.261630692554728e-16,\n          1.0\n        ],\n        \"half_angle_deg\": 45.0,\n        \"type\": \"cone\"\n      },\n      \"type\": \"face\"\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]

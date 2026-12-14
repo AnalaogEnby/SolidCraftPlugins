@@ -1,0 +1,150 @@
+{
+  "target": "SolidCraft 0.42.0",
+  "expr_evaluate": [
+    {
+      "display_value": 60.7,
+      "kind": "length",
+      "ok": true,
+      "references": [
+        "ThreadDiameter",
+        "ThreadClearance"
+      ],
+      "value": 60.7
+    },
+    {
+      "display_value": 3.0,
+      "kind": "length",
+      "ok": true,
+      "references": [
+        "ThreadPitch"
+      ],
+      "value": 3.0
+    },
+    {
+      "display_value": 8.0,
+      "kind": "length",
+      "ok": true,
+      "references": [
+        "ThreadLength"
+      ],
+      "value": 8.0
+    },
+    {
+      "error": "unknown parameter `UnknownParameter`",
+      "ok": false,
+      "references": [
+        "UnknownParameter"
+      ]
+    },
+    {
+      "display_value": 30.0,
+      "kind": "length",
+      "ok": true,
+      "references": [],
+      "value": 30.0
+    },
+    {
+      "error": "cannot add a length and an angle",
+      "ok": false,
+      "references": [
+        "ThreadClearance"
+      ]
+    }
+  ],
+  "persistent_length": {
+    "before_definition": {
+      "continuous_flanks": true,
+      "designation": "M60.7x3",
+      "face": [
+        30.0,
+        0.0,
+        18.0
+      ],
+      "length": "ThreadLength",
+      "modeled": true
+    },
+    "before_volume_mm3": 72307.58765075034,
+    "users": {
+      "drives": [
+        {
+          "id": 3,
+          "name": "Thread1"
+        }
+      ],
+      "name": "ThreadLength",
+      "users": [
+        {
+          "name": "d5",
+          "type": "parameter"
+        }
+      ]
+    },
+    "change": {
+      "display_value": 12.0,
+      "errors": [],
+      "expression": "12",
+      "name": "ThreadLength",
+      "recomputed": 1,
+      "restored": 0,
+      "value": 12.0
+    },
+    "after_volume_mm3": 72723.6798372326,
+    "after_definition": {
+      "continuous_flanks": true,
+      "designation": "M60.7x3",
+      "face": [
+        30.0,
+        0.0,
+        18.0
+      ],
+      "length": "ThreadLength",
+      "modeled": true
+    }
+  },
+  "designation_snapshot": {
+    "changes": [
+      {
+        "display_value": 62.0,
+        "errors": [],
+        "expression": "62",
+        "name": "ThreadDiameter",
+        "recomputed": 0,
+        "restored": 0,
+        "value": 62.0
+      },
+      {
+        "display_value": 4.0,
+        "errors": [],
+        "expression": "4",
+        "name": "ThreadPitch",
+        "recomputed": 0,
+        "restored": 0,
+        "value": 4.0
+      },
+      {
+        "display_value": 0.5,
+        "errors": [],
+        "expression": "0.5",
+        "name": "ThreadClearance",
+        "recomputed": 0,
+        "restored": 0,
+        "value": 0.5
+      }
+    ],
+    "definition_after_changes": {
+      "continuous_flanks": true,
+      "designation": "M60.7x3",
+      "face": [
+        30.0,
+        0.0,
+        18.0
+      ],
+      "length": "ThreadLength",
+      "modeled": true
+    },
+    "volume_mm3": 72723.6798372326
+  },
+  "native_designation_expression_supported": false,
+  "text_parameter_designation_supported": false,
+  "helper_unit_tests_passed": 4
+}

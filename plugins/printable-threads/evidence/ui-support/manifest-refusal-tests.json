@@ -1,0 +1,14 @@
+[
+  {
+    "test": "ui_capability",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "error: plugin: needs ui 0.1, which this version of SolidCraft does not have; update SolidCraft or the plugin\n"
+  },
+  {
+    "test": "action_declaration",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "error: plugin: invalid manifest field manifest: data did not match any variant of untagged enum EntryDeclaration at line 92 column 6\n"
+  }
+]

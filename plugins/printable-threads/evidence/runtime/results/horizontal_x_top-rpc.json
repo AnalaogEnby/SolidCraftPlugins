@@ -1,0 +1,623 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2024-11-05",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "printable-threads-v03-tests",
+          "version": "0.3.0"
+        }
+      }
+    },
+    "response": {
+      "id": 1,
+      "jsonrpc": "2.0",
+      "result": {
+        "capabilities": {
+          "resources": {
+            "listChanged": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `list_commands {\"filter\": word}` gives ids and one-line parameter docs (never unfiltered: it also takes prefix, panel, compact: true and limit); `describe_command` gives one command's docs and schemas.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, `check_parameters {\"set\": {name: value}}` tries the values and puts the design back (volume, errors, cylinder axes), or change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result. Backend: headless in-process SolidCraft session.",
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "solidcraft",
+          "title": "SolidCraft",
+          "version": "0.42.0"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "solid.cylinder",
+          "params": {
+            "radius": 40.0,
+            "height": 20,
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "body_name": "Part"
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"Part\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Part\"\n  ],\n  \"feature\": 1,\n  \"ms\": 10.328775,\n  \"name\": \"Cylinder1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "solid.cylinder",
+          "params": {
+            "radius": 30.0,
+            "height": 20,
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "operation": "cut",
+            "targets": [
+              "Part"
+            ]
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"Part\"\n  ],\n  \"changed_bodies\": [\n    \"Part\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 2,\n  \"ms\": 15.462438,\n  \"name\": \"Cylinder2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "select.set",
+          "params": {
+            "items": [
+              {
+                "type": "face",
+                "body": "Part",
+                "point": [
+                  0.5,
+                  30,
+                  0
+                ]
+              }
+            ]
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 4,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"selected\": 1\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.inspect",
+          "params": {
+            "measure": false,
+            "sketch_counts": false
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active_sketch\": null,\n  \"bodies\": [\n    {\n      \"feature\": 1,\n      \"name\": \"Part\",\n      \"visible\": true\n    }\n  ],\n  \"dirty\": true,\n  \"hidden_origin\": [],\n  \"marker\": 2,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 6,\n  \"selection\": [\n    {\n      \"body\": \"Part\",\n      \"index\": 3,\n      \"point\": [\n        0.5,\n        30.0,\n        0.0\n      ],\n      \"type\": \"face\"\n    }\n  ],\n  \"sketches\": [],\n  \"timeline\": [\n    {\n      \"error\": null,\n      \"id\": 1,\n      \"ms\": 10.328775,\n      \"name\": \"Cylinder1\",\n      \"rolled_back\": false,\n      \"suppressed\": false,\n      \"type\": \"CylinderFeature\",\n      \"warning\": null\n    },\n    {\n      \"error\": null,\n      \"id\": 2,\n      \"ms\": 15.462438,\n      \"name\": \"Cylinder2\",\n      \"rolled_back\": false,\n      \"suppressed\": false,\n      \"type\": \"CylinderFeature\",\n      \"warning\": null\n    }\n  ],\n  \"undo\": 2,\n  \"units\": \"mm\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.measure",
+          "params": {},
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 6,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"area_mm2\": 13194.689145156606,\n      \"bbox\": {\n        \"max\": [\n          20.0,\n          39.99999999999999,\n          40.0\n        ],\n        \"min\": [\n          0.0,\n          -39.99999999999999,\n          -39.99999999999999\n        ]\n      },\n      \"center_of_mass\": [\n        10.0,\n        6.285507835040791e-14,\n        -1.3874627583900414e-14\n      ],\n      \"closed\": true,\n      \"density_g_cm3\": 1.29,\n      \"edges\": 6,\n      \"face_types\": {\n        \"cylinder\": 2,\n        \"plane\": 2\n      },\n      \"faces\": 4,\n      \"kernel\": {\n        \"edges\": 6,\n        \"faces\": 4,\n        \"shells\": 1,\n        \"vertices\": 4\n      },\n      \"mass_g\": 56.737163323575125,\n      \"material\": \"Default\",\n      \"measured_by\": \"smlib\",\n      \"name\": \"Part\",\n      \"notes\": [],\n      \"vertices\": 4,\n      \"volume_mm3\": 43982.297150058235\n    }\n  ],\n  \"body_count\": 1,\n  \"total\": {\n    \"area_mm2\": 13194.689145156606,\n    \"edges\": 6,\n    \"faces\": 4,\n    \"mass_g\": 56.737163323575125,\n    \"open_bodies_skipped\": 0,\n    \"vertices\": 4,\n    \"volume_mm3\": 43982.297150058235\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "plugin.inspect",
+          "params": {
+            "path": "/workspace/work/integration-v03/data/solidcraft/plugins/solidcraft-printable-threads"
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 7,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"approval\": \"928fa393f360ae5d9dc68f9901737ca1e387e1f1b4a0a830e94b850d3b012afe\",\n  \"host_limits\": {\n    \"max_fuel\": 100000000000,\n    \"max_memory_mib\": 128\n  },\n  \"manifest\": {\n    \"capabilities\": [\n      \"commands@0.1\"\n    ],\n    \"description\": \"Automatically detect internal and external cylinders, create matching metric threads, choose Top/Bottom starts and optional 45-degree lead-ins.\",\n    \"id\": \"solidcraft-printable-threads\",\n    \"name\": \"Printable Threads\",\n    \"runtime\": {\n      \"commands\": [\n        \"document.inspect\",\n        \"expr.evaluate\",\n        \"model.edges\",\n        \"model.faces\",\n        \"select.clear\",\n        \"select.set\",\n        \"selection.get\",\n        \"solid.cone\",\n        \"solid.offset_face\",\n        \"solid.thread\",\n        \"timeline.delete\",\n        \"timeline.redefine\"\n      ],\n      \"entries\": [\n        {\n          \"effect\": \"edit\",\n          \"input_schema\": {\n            \"properties\": {\n              \"clearance\": {\n                \"default\": \"0.35\",\n                \"description\": \"Applied only to internal cylinders. Number/expression or auto = calibrated0.35mm capped at half profile depth. Only M60x3 has print feedback.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Internal radial clearance\",\n                \"type\": \"string\"\n              },\n              \"diameter\": {\n                \"default\": \"60\",\n                \"description\": \"Millimetres, length expression, or auto. Mixed auto selection uses the external cylinder diameter as common nominal size.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Nominal diameter\",\n                \"type\": \"string\"\n              },\n              \"external_clearance\": {\n                \"default\": \"0\",\n                \"description\": \"Applied only to external cylinders. Positive values shrink the whole selected shaft before threading. auto uses0.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"External radial clearance\",\n                \"type\": \"string\"\n              },\n              \"external_start\": {\n                \"default\": \"Same as Start\",\n                \"description\": \"For a part with female thread above and male thread below, choose Start Top and External start Bottom.\",\n                \"enum\": [\n                  \"Same as Start\",\n                  \"Top\",\n                  \"Bottom\",\n                  \"Picked end\"\n                ],\n                \"title\": \"External start override\",\n                \"type\": \"string\"\n              },\n              \"lead_depth\": {\n                \"default\": \"auto\",\n                \"description\": \"auto =0.613435 times pitch. Explicit parameter expressions remain linked to the native feature.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Lead-in depth\",\n                \"type\": \"string\"\n              },\n              \"lead_in\": {\n                \"default\": false,\n                \"description\": \"Add lead-in at the selected start end. The chosen end must be a free opening/end.\",\n                \"title\": \"45-degree lead-in\",\n                \"type\": \"boolean\"\n              },\n              \"length\": {\n                \"default\": \"20\",\n                \"description\": \"Millimetres, persistent native expression, or auto for full selected face. Limited length starts at the explicitly chosen end.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Thread length\",\n                \"type\": \"string\"\n              },\n              \"pitch\": {\n                \"default\": \"3\",\n                \"description\": \"Millimetres, expression, or auto ISO coarse pitch. M60 coarse is5.5; for M60x3 keep3.\",\n                \"maxLength\": 4096,\n                \"minLength\": 1,\n                \"title\": \"Pitch\",\n                \"type\": \"string\"\n              },\n              \"sizing\": {\n                \"default\": \"Manual\",\n                \"description\": \"Manual uses the fields below (individual fields can also say auto). Auto computes diameter, ISO coarse pitch, full length and clearance when Run is clicked; SolidCraft0.42 cannot prefill an open plugin dialog.\",\n                \"enum\": [\n                  \"Manual\",\n                  \"Auto\"\n                ],\n                \"title\": \"Sizing mode\",\n                \"type\": \"string\"\n              },\n              \"start\": {\n                \"default\": \"Top\",\n                \"description\": \"Top = larger world Z; for horizontal axes, larger Y then X. Bottom is the opposite. Picked end uses the near end. Applies to each cylinder independently.\",\n                \"enum\": [\n                  \"Top\",\n                  \"Bottom\",\n                  \"Picked end\"\n                ],\n                \"title\": \"Start end\",\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"sizing\",\n              \"start\",\n              \"diameter\",\n              \"pitch\",\n              \"length\",\n              \"clearance\",\n              \"external_clearance\",\n              \"lead_in\",\n              \"lead_depth\",\n              \"external_start\"\n            ],\n            \"type\": \"object\"\n          },\n          \"name\": \"thread\",\n          \"slots\": [\n            {\n              \"kind\": \"menu\",\n              \"name\": \"Printable thread\"\n            },\n            {\n              \"kind\": \"ribbon\",\n              \"name\": \"Printable thread\"\n            }\n          ]\n        }\n      ],\n      \"limits\": {\n        \"deadline_ms\": 30000,\n        \"fuel\": 1000000000,\n        \"memory_mib\": 64\n      },\n      \"module\": \"plugin.wasm\",\n      \"permissions\": {\n        \"clock\": false,\n        \"command_groups\": [],\n        \"files\": [],\n        \"net\": false\n      }\n    },\n    \"version\": \"0.3.0\"\n  },\n  \"within_host_limits\": true\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "plugin.run",
+          "params": {
+            "path": "/workspace/work/integration-v03/data/solidcraft/plugins/solidcraft-printable-threads",
+            "approval": "928fa393f360ae5d9dc68f9901737ca1e387e1f1b4a0a830e94b850d3b012afe",
+            "entry": "thread",
+            "params": {
+              "start": "Top",
+              "length": "5"
+            }
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"result\": {\n    \"count\": 1,\n    \"mixed_matching\": false,\n    \"parameter_links\": {\n      \"diameter_pitch_clearance\": \"snapshot at Run\",\n      \"lead_depth\": \"native expression link\",\n      \"length\": \"native expression link\"\n    },\n    \"sizing\": \"Manual / per-field auto\",\n    \"threads\": [\n      {\n        \"actual_length_mm\": 5.0,\n        \"blank_prepared\": false,\n        \"body\": \"Part\",\n        \"effective_designation\": \"M60.7x3\",\n        \"effective_minor_diameter_mm\": 57.45240473580836,\n        \"internal_lead_feature\": null,\n        \"kind\": \"internal\",\n        \"lead_depth_mm\": null,\n        \"lead_in\": false,\n        \"native\": {\n          \"feature\": 5,\n          \"recomputed\": 1,\n          \"restored\": 0,\n          \"rolled_back\": false,\n          \"warning\": \"narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into\"\n        },\n        \"native_thread_feature\": 5,\n        \"nominal_diameter_mm\": 60.0,\n        \"notes\": [],\n        \"pitch_mm\": 3.0,\n        \"radial_clearance_mm\": 0.35,\n        \"resolved_thread\": {\n          \"axis\": [\n            1.0,\n            0.0,\n            0.0\n          ],\n          \"axis_point\": [\n            0.0,\n            -3.552713678800501e-15,\n            -1.0658141036401504e-14\n          ],\n          \"body\": \"Part\",\n          \"designation\": \"M60.7x3\",\n          \"end\": 20.0,\n          \"feature\": 5,\n          \"form\": \"metric\",\n          \"hand\": \"right\",\n          \"internal\": true,\n          \"major_diameter\": 60.7,\n          \"pitch\": 3.0,\n          \"radius\": 30.000000000000004,\n          \"start\": 15.0,\n          \"starts\": 1\n        },\n        \"source_face_index\": 3,\n        \"start_mode\": \"Top\",\n        \"start_point\": [\n          20.0,\n          -3.552713678800501e-15,\n          -1.0658141036401504e-14\n        ],\n        \"start_reference_axis\": \"X\"\n      }\n    ],\n    \"version\": \"0.3.0\"\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.inspect",
+          "params": {
+            "measure": false,
+            "sketch_counts": false
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 9,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active_sketch\": null,\n  \"bodies\": [\n    {\n      \"feature\": 1,\n      \"name\": \"Part\",\n      \"visible\": true\n    }\n  ],\n  \"dirty\": true,\n  \"hidden_origin\": [],\n  \"marker\": 3,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 22,\n  \"selection\": [],\n  \"sketches\": [],\n  \"timeline\": [\n    {\n      \"error\": null,\n      \"id\": 1,\n      \"ms\": 10.328775,\n      \"name\": \"Cylinder1\",\n      \"rolled_back\": false,\n      \"suppressed\": false,\n      \"type\": \"CylinderFeature\",\n      \"warning\": null\n    },\n    {\n      \"error\": null,\n      \"id\": 2,\n      \"ms\": 15.462438,\n      \"name\": \"Cylinder2\",\n      \"rolled_back\": false,\n      \"suppressed\": false,\n      \"type\": \"CylinderFeature\",\n      \"warning\": null\n    },\n    {\n      \"error\": null,\n      \"id\": 5,\n      \"ms\": 474.161849,\n      \"name\": \"Printable thread\",\n      \"rolled_back\": false,\n      \"suppressed\": false,\n      \"type\": \"ThreadFeature\",\n      \"warning\": \"narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into\"\n    }\n  ],\n  \"undo\": 3,\n  \"units\": \"mm\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.measure",
+          "params": {},
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 10,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"area_mm2\": 14003.204378466968,\n      \"bbox\": {\n        \"max\": [\n          20.000000000000004,\n          39.99999999999999,\n          40.0\n        ],\n        \"min\": [\n          0.0,\n          -39.99999999999999,\n          -39.99999999999999\n        ]\n      },\n      \"center_of_mass\": [\n        10.090471041787797,\n        0.04589784690831594,\n        0.03359649822889421\n      ],\n      \"closed\": true,\n      \"density_g_cm3\": 1.29,\n      \"edges\": 24,\n      \"face_types\": {\n        \"cylinder\": 4,\n        \"other\": 2,\n        \"plane\": 4\n      },\n      \"faces\": 10,\n      \"kernel\": {\n        \"edges\": 38,\n        \"faces\": 15,\n        \"shells\": 1,\n        \"vertices\": 25\n      },\n      \"mass_g\": 57.43916235617745,\n      \"material\": \"Default\",\n      \"measured_by\": \"smlib\",\n      \"name\": \"Part\",\n      \"notes\": [],\n      \"vertices\": 16,\n      \"volume_mm3\": 44526.482446649185\n    }\n  ],\n  \"body_count\": 1,\n  \"total\": {\n    \"area_mm2\": 14003.204378466968,\n    \"edges\": 24,\n    \"faces\": 10,\n    \"mass_g\": 57.43916235617745,\n    \"open_bodies_skipped\": 0,\n    \"vertices\": 16,\n    \"volume_mm3\": 44526.482446649185\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "timeline.inspect",
+          "params": {
+            "feature": 1
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 11,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"definition\": {\n    \"axis\": [\n      1.0,\n      0.0,\n      0.0\n    ],\n    \"base\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"body_names\": [\n      \"Part\"\n    ],\n    \"height\": \"20\",\n    \"operation\": \"new_body\",\n    \"radius\": \"40\"\n  },\n  \"error\": null,\n  \"id\": 1,\n  \"inputs\": [\n    {\n      \"expression\": \"40\",\n      \"label\": \"Radius\",\n      \"param\": \"d1\",\n      \"unit\": \"mm\"\n    },\n    {\n      \"expression\": \"20\",\n      \"label\": \"Height\",\n      \"param\": \"d2\",\n      \"unit\": \"mm\"\n    }\n  ],\n  \"name\": \"Cylinder1\",\n  \"omitted\": [],\n  \"rolled_back\": false,\n  \"suppressed\": false,\n  \"type\": \"cylinder\",\n  \"type_name\": \"CylinderFeature\",\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "timeline.inspect",
+          "params": {
+            "feature": 2
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 12,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"definition\": {\n    \"axis\": [\n      1.0,\n      0.0,\n      0.0\n    ],\n    \"base\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"height\": \"20\",\n    \"operation\": \"cut\",\n    \"participants\": [\n      \"Part\"\n    ],\n    \"radius\": \"30\"\n  },\n  \"error\": null,\n  \"id\": 2,\n  \"inputs\": [\n    {\n      \"expression\": \"30\",\n      \"label\": \"Radius\",\n      \"param\": \"d3\",\n      \"unit\": \"mm\"\n    },\n    {\n      \"expression\": \"20\",\n      \"label\": \"Height\",\n      \"param\": \"d4\",\n      \"unit\": \"mm\"\n    }\n  ],\n  \"name\": \"Cylinder2\",\n  \"omitted\": [],\n  \"rolled_back\": false,\n  \"suppressed\": false,\n  \"type\": \"cylinder\",\n  \"type_name\": \"CylinderFeature\",\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "timeline.inspect",
+          "params": {
+            "feature": 5
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 13,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"definition\": {\n    \"continuous_flanks\": true,\n    \"designation\": \"M60.7x3\",\n    \"face\": [\n      0.5,\n      30.0,\n      0.0\n    ],\n    \"from\": [\n      20.0,\n      -3.552713678800501e-15,\n      -1.0658141036401504e-14\n    ],\n    \"length\": \"5 mm\",\n    \"modeled\": true\n  },\n  \"error\": null,\n  \"id\": 5,\n  \"inputs\": [\n    {\n      \"expression\": \"5 mm\",\n      \"label\": \"Length\",\n      \"param\": \"d5\",\n      \"unit\": \"mm\"\n    }\n  ],\n  \"name\": \"Printable thread\",\n  \"omitted\": [],\n  \"rolled_back\": false,\n  \"suppressed\": false,\n  \"type\": \"thread\",\n  \"type_name\": \"ThreadFeature\",\n  \"warning\": \"narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "timeline.inspect",
+          "params": {
+            "feature": 5
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 14,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"definition\": {\n    \"continuous_flanks\": true,\n    \"designation\": \"M60.7x3\",\n    \"face\": [\n      0.5,\n      30.0,\n      0.0\n    ],\n    \"from\": [\n      20.0,\n      -3.552713678800501e-15,\n      -1.0658141036401504e-14\n    ],\n    \"length\": \"5 mm\",\n    \"modeled\": true\n  },\n  \"error\": null,\n  \"id\": 5,\n  \"inputs\": [\n    {\n      \"expression\": \"5 mm\",\n      \"label\": \"Length\",\n      \"param\": \"d5\",\n      \"unit\": \"mm\"\n    }\n  ],\n  \"name\": \"Printable thread\",\n  \"omitted\": [],\n  \"rolled_back\": false,\n  \"suppressed\": false,\n  \"type\": \"thread\",\n  \"type_name\": \"ThreadFeature\",\n  \"warning\": \"narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "selection.get",
+          "params": {
+            "detail": true
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 15,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 0,\n  \"items\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "edit.undo",
+          "params": {},
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 16,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"undone\": \"Run Plugin\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.measure",
+          "params": {},
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 17,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"area_mm2\": 13194.689145156606,\n      \"bbox\": {\n        \"max\": [\n          20.0,\n          39.99999999999999,\n          40.0\n        ],\n        \"min\": [\n          0.0,\n          -39.99999999999999,\n          -39.99999999999999\n        ]\n      },\n      \"center_of_mass\": [\n        10.0,\n        6.285507835040791e-14,\n        -1.3874627583900414e-14\n      ],\n      \"closed\": true,\n      \"density_g_cm3\": 1.29,\n      \"edges\": 6,\n      \"face_types\": {\n        \"cylinder\": 2,\n        \"plane\": 2\n      },\n      \"faces\": 4,\n      \"kernel\": {\n        \"edges\": 6,\n        \"faces\": 4,\n        \"shells\": 1,\n        \"vertices\": 4\n      },\n      \"mass_g\": 56.737163323575125,\n      \"material\": \"Default\",\n      \"measured_by\": \"smlib\",\n      \"name\": \"Part\",\n      \"notes\": [],\n      \"vertices\": 4,\n      \"volume_mm3\": 43982.297150058235\n    }\n  ],\n  \"body_count\": 1,\n  \"total\": {\n    \"area_mm2\": 13194.689145156606,\n    \"edges\": 6,\n    \"faces\": 4,\n    \"mass_g\": 56.737163323575125,\n    \"open_bodies_skipped\": 0,\n    \"vertices\": 4,\n    \"volume_mm3\": 43982.297150058235\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 18,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "edit.redo",
+          "params": {},
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 18,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"redone\": \"Run Plugin\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 19,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.measure",
+          "params": {},
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 19,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"area_mm2\": 14003.204378466968,\n      \"bbox\": {\n        \"max\": [\n          20.000000000000004,\n          39.99999999999999,\n          40.0\n        ],\n        \"min\": [\n          0.0,\n          -39.99999999999999,\n          -39.99999999999999\n        ]\n      },\n      \"center_of_mass\": [\n        10.090471041787797,\n        0.04589784690831594,\n        0.03359649822889421\n      ],\n      \"closed\": true,\n      \"density_g_cm3\": 1.29,\n      \"edges\": 24,\n      \"face_types\": {\n        \"cylinder\": 4,\n        \"other\": 2,\n        \"plane\": 4\n      },\n      \"faces\": 10,\n      \"kernel\": {\n        \"edges\": 38,\n        \"faces\": 15,\n        \"shells\": 1,\n        \"vertices\": 25\n      },\n      \"mass_g\": 57.43916235617745,\n      \"material\": \"Default\",\n      \"measured_by\": \"smlib\",\n      \"name\": \"Part\",\n      \"notes\": [],\n      \"vertices\": 16,\n      \"volume_mm3\": 44526.482446649185\n    }\n  ],\n  \"body_count\": 1,\n  \"total\": {\n    \"area_mm2\": 14003.204378466968,\n    \"edges\": 24,\n    \"faces\": 10,\n    \"mass_g\": 57.43916235617745,\n    \"open_bodies_skipped\": 0,\n    \"vertices\": 16,\n    \"volume_mm3\": 44526.482446649185\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 20,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.save_as",
+          "params": {
+            "path": "/workspace/work/integration-v03/results/horizontal_x_top.sc",
+            "cache": false
+          },
+          "verbose": true
+        }
+      }
+    },
+    "response": {
+      "id": 20,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bytes\": 863,\n  \"name\": \"horizontal_x_top\",\n  \"path\": \"/workspace/work/integration-v03/results/horizontal_x_top.sc\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]

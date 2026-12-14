@@ -1,0 +1,99 @@
+[
+  {
+    "kept": [],
+    "units": "in"
+  },
+  {
+    "display_value": 8.0,
+    "name": "ThreadLength",
+    "unit": "mm",
+    "value": 8.0
+  },
+  {
+    "display_value": 10.54,
+    "kind": "length",
+    "ok": true,
+    "references": [
+      "ThreadLength"
+    ],
+    "value": 10.54
+  },
+  {
+    "display_value": 20.0,
+    "kind": "length",
+    "ok": true,
+    "references": [],
+    "value": 20.0
+  },
+  {
+    "bodies": [
+      "Part"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Part"
+    ],
+    "feature": 1,
+    "ms": 8.382887,
+    "name": "Cylinder1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "feature": 2,
+    "name": "Thread1",
+    "thread": {
+      "axis": [
+        0.0,
+        -0.0,
+        1.0
+      ],
+      "axis_point": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "body": "Part",
+      "designation": "M60x3",
+      "end": 10.54,
+      "feature": 2,
+      "form": "metric",
+      "hand": "right",
+      "internal": false,
+      "major_diameter": 60.0,
+      "pitch": 3.0,
+      "radius": 30.0,
+      "start": 0.0,
+      "starts": 1
+    }
+  },
+  {
+    "definition": {
+      "continuous_flanks": true,
+      "designation": "M60x3",
+      "face": [
+        30.0,
+        0.0,
+        2.0
+      ],
+      "length": "ThreadLength + 0.1"
+    },
+    "error": null,
+    "id": 2,
+    "inputs": [
+      {
+        "expression": "ThreadLength + 0.1",
+        "label": "Length",
+        "param": "d3",
+        "unit": "mm"
+      }
+    ],
+    "name": "Thread1",
+    "omitted": [],
+    "rolled_back": false,
+    "suppressed": false,
+    "type": "thread",
+    "type_name": "ThreadFeature",
+    "warning": null
+  }
+]

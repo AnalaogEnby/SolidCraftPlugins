@@ -1,0 +1,48 @@
+[
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadDesignation",
+      "expression": "M60.7x3",
+      "unit": "text"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "corner": [
+        -40,
+        -40,
+        0
+      ],
+      "length": 80,
+      "width": 80,
+      "height": 20,
+      "body_name": "Part"
+    }
+  },
+  {
+    "command": "solid.hole",
+    "params": {
+      "position": [
+        0,
+        0,
+        20
+      ],
+      "diameter": 60
+    }
+  },
+  {
+    "command": "solid.thread",
+    "params": {
+      "face": [
+        30,
+        0,
+        18
+      ],
+      "designation": "ThreadDesignation",
+      "length": 8,
+      "modeled": true
+    }
+  }
+]

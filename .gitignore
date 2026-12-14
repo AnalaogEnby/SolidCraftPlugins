@@ -1,0 +1,8 @@
+**/target/
+**/dist/
+**/test-output/
+**/__pycache__/
+*.pyc
+.tooling/
+.env
+.env.*

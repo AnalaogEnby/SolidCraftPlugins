@@ -1,0 +1,369 @@
+[
+  {
+    "display_value": 60.0,
+    "name": "ThreadDiameter",
+    "unit": "mm",
+    "value": 60.0
+  },
+  {
+    "display_value": 3.0,
+    "name": "ThreadPitch",
+    "unit": "mm",
+    "value": 3.0
+  },
+  {
+    "display_value": 0.35,
+    "name": "ThreadClearance",
+    "unit": "mm",
+    "value": 0.35
+  },
+  {
+    "display_value": 8.0,
+    "name": "ThreadLength",
+    "unit": "mm",
+    "value": 8.0
+  },
+  {
+    "bodies": [
+      "Part"
+    ],
+    "changed_bodies": [],
+    "created_bodies": [
+      "Part"
+    ],
+    "feature": 1,
+    "ms": 3.753921,
+    "name": "Box1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "bodies": [
+      "Part"
+    ],
+    "changed_bodies": [
+      "Part"
+    ],
+    "created_bodies": [],
+    "feature": 2,
+    "ms": 24.479112,
+    "name": "Hole1",
+    "removed_bodies": [],
+    "warning": null
+  },
+  {
+    "feature": 3,
+    "name": "Thread1",
+    "thread": null,
+    "warning": "narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into"
+  },
+  {
+    "definition": {
+      "continuous_flanks": true,
+      "designation": "M60.7x3",
+      "face": [
+        30.0,
+        0.0,
+        18.0
+      ],
+      "length": "ThreadLength",
+      "modeled": true
+    },
+    "error": null,
+    "id": 3,
+    "inputs": [
+      {
+        "expression": "ThreadLength",
+        "label": "Length",
+        "param": "d5",
+        "unit": "mm"
+      }
+    ],
+    "name": "Thread1",
+    "omitted": [],
+    "rolled_back": false,
+    "suppressed": false,
+    "type": "thread",
+    "type_name": "ThreadFeature",
+    "warning": "narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into"
+  },
+  {
+    "bodies": [
+      {
+        "area_mm2": 18460.99582776627,
+        "bbox": {
+          "max": [
+            40.0,
+            40.0,
+            20.00000000000001
+          ],
+          "min": [
+            -40.0,
+            -40.0,
+            0.0
+          ]
+        },
+        "center_of_mass": [
+          0.02826367057250312,
+          0.020688441139993234,
+          10.06981831166684
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 33,
+        "face_types": {
+          "cylinder": 3,
+          "other": 2,
+          "plane": 8
+        },
+        "faces": 13,
+        "kernel": {
+          "edges": 56,
+          "faces": 21,
+          "shells": 1,
+          "vertices": 37
+        },
+        "mass_g": 93.27678806946795,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "Part",
+        "notes": [],
+        "vertices": 22,
+        "volume_mm3": 72307.58765075034
+      }
+    ],
+    "body_count": 1,
+    "total": {
+      "area_mm2": 18460.99582776627,
+      "edges": 33,
+      "faces": 13,
+      "mass_g": 93.27678806946795,
+      "open_bodies_skipped": 0,
+      "vertices": 22,
+      "volume_mm3": 72307.58765075034
+    }
+  },
+  {
+    "drives": [
+      {
+        "id": 3,
+        "name": "Thread1"
+      }
+    ],
+    "name": "ThreadLength",
+    "users": [
+      {
+        "name": "d5",
+        "type": "parameter"
+      }
+    ]
+  },
+  {
+    "display_value": 12.0,
+    "errors": [],
+    "expression": "12",
+    "name": "ThreadLength",
+    "recomputed": 1,
+    "restored": 0,
+    "value": 12.0
+  },
+  {
+    "bodies": [
+      {
+        "area_mm2": 18910.910616272715,
+        "bbox": {
+          "max": [
+            40.0,
+            40.0,
+            20.000000000000004
+          ],
+          "min": [
+            -40.0,
+            -40.0,
+            0.0
+          ]
+        },
+        "center_of_mass": [
+          0.005006081243574753,
+          0.0072358979740467745,
+          10.06809490958636
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 33,
+        "face_types": {
+          "cylinder": 3,
+          "other": 2,
+          "plane": 8
+        },
+        "faces": 13,
+        "kernel": {
+          "edges": 68,
+          "faces": 25,
+          "shells": 1,
+          "vertices": 45
+        },
+        "mass_g": 93.81354699003005,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "Part",
+        "notes": [],
+        "vertices": 22,
+        "volume_mm3": 72723.6798372326
+      }
+    ],
+    "body_count": 1,
+    "total": {
+      "area_mm2": 18910.910616272715,
+      "edges": 33,
+      "faces": 13,
+      "mass_g": 93.81354699003005,
+      "open_bodies_skipped": 0,
+      "vertices": 22,
+      "volume_mm3": 72723.6798372326
+    }
+  },
+  {
+    "definition": {
+      "continuous_flanks": true,
+      "designation": "M60.7x3",
+      "face": [
+        30.0,
+        0.0,
+        18.0
+      ],
+      "length": "ThreadLength",
+      "modeled": true
+    },
+    "error": null,
+    "id": 3,
+    "inputs": [
+      {
+        "expression": "ThreadLength",
+        "label": "Length",
+        "param": "d5",
+        "unit": "mm"
+      }
+    ],
+    "name": "Thread1",
+    "omitted": [],
+    "rolled_back": false,
+    "suppressed": false,
+    "type": "thread",
+    "type_name": "ThreadFeature",
+    "warning": "narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into"
+  },
+  {
+    "display_value": 62.0,
+    "errors": [],
+    "expression": "62",
+    "name": "ThreadDiameter",
+    "recomputed": 0,
+    "restored": 0,
+    "value": 62.0
+  },
+  {
+    "display_value": 4.0,
+    "errors": [],
+    "expression": "4",
+    "name": "ThreadPitch",
+    "recomputed": 0,
+    "restored": 0,
+    "value": 4.0
+  },
+  {
+    "display_value": 0.5,
+    "errors": [],
+    "expression": "0.5",
+    "name": "ThreadClearance",
+    "recomputed": 0,
+    "restored": 0,
+    "value": 0.5
+  },
+  {
+    "definition": {
+      "continuous_flanks": true,
+      "designation": "M60.7x3",
+      "face": [
+        30.0,
+        0.0,
+        18.0
+      ],
+      "length": "ThreadLength",
+      "modeled": true
+    },
+    "error": null,
+    "id": 3,
+    "inputs": [
+      {
+        "expression": "ThreadLength",
+        "label": "Length",
+        "param": "d5",
+        "unit": "mm"
+      }
+    ],
+    "name": "Thread1",
+    "omitted": [],
+    "rolled_back": false,
+    "suppressed": false,
+    "type": "thread",
+    "type_name": "ThreadFeature",
+    "warning": "narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into"
+  },
+  {
+    "bodies": [
+      {
+        "area_mm2": 18910.910616272715,
+        "bbox": {
+          "max": [
+            40.0,
+            40.0,
+            20.000000000000004
+          ],
+          "min": [
+            -40.0,
+            -40.0,
+            0.0
+          ]
+        },
+        "center_of_mass": [
+          0.005006081243574753,
+          0.0072358979740467745,
+          10.06809490958636
+        ],
+        "closed": true,
+        "density_g_cm3": 1.29,
+        "edges": 33,
+        "face_types": {
+          "cylinder": 3,
+          "other": 2,
+          "plane": 8
+        },
+        "faces": 13,
+        "kernel": {
+          "edges": 68,
+          "faces": 25,
+          "shells": 1,
+          "vertices": 45
+        },
+        "mass_g": 93.81354699003005,
+        "material": "Default",
+        "measured_by": "smlib",
+        "name": "Part",
+        "notes": [],
+        "vertices": 22,
+        "volume_mm3": 72723.6798372326
+      }
+    ],
+    "body_count": 1,
+    "total": {
+      "area_mm2": 18910.910616272715,
+      "edges": 33,
+      "faces": 13,
+      "mass_g": 93.81354699003005,
+      "open_bodies_skipped": 0,
+      "vertices": 22,
+      "volume_mm3": 72723.6798372326
+    }
+  }
+]

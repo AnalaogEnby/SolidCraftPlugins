@@ -1,0 +1,72 @@
+[
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadDiameter",
+      "expression": 60,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadPitch",
+      "expression": 3,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadClearance",
+      "expression": 0.35,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "ThreadLength",
+      "expression": 8,
+      "unit": "mm"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "corner": [
+        -40,
+        -40,
+        0
+      ],
+      "length": 80,
+      "width": 80,
+      "height": 20,
+      "body_name": "Part"
+    }
+  },
+  {
+    "command": "solid.hole",
+    "params": {
+      "position": [
+        0,
+        0,
+        20
+      ],
+      "diameter": 60
+    }
+  },
+  {
+    "command": "solid.thread",
+    "params": {
+      "face": [
+        30,
+        0,
+        18
+      ],
+      "designation": "M(ThreadDiameter + 2 * ThreadClearance)xThreadPitch",
+      "length": 8,
+      "modeled": true
+    }
+  }
+]

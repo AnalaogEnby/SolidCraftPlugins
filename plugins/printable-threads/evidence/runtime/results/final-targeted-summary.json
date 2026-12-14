@@ -1,0 +1,192 @@
+[
+  {
+    "test": "final_zip_install",
+    "passed": true,
+    "entries": [
+      "solidcraft-printable-threads.thread"
+    ],
+    "approval": "6b74815b0369d2a5add7b9ccb6bede69b9784a31c96a0011eceb852fa50374d3"
+  },
+  {
+    "test": "final_auto_length5_top",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Long",
+        "kind": "internal",
+        "designation": "M60.7x5.5",
+        "world_span": [
+          15.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      },
+      {
+        "body": "Short",
+        "kind": "internal",
+        "designation": "M60.7x5.5",
+        "world_span": [
+          0.0,
+          5.000000000000001
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          120.0,
+          0.0,
+          5.000000000000001
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000001
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 54977.8714387996,
+    "volume_after": 57460.10919682819
+  },
+  {
+    "test": "final_auto_length_full",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Long",
+        "kind": "internal",
+        "designation": "M60.7x5.5",
+        "world_span": [
+          0.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.0
+      },
+      {
+        "body": "Short",
+        "kind": "internal",
+        "designation": "M60.7x5.5",
+        "world_span": [
+          0.0,
+          5.000000000000001
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          120.0,
+          0.0,
+          5.000000000000001
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000001
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 54977.8714387996,
+    "volume_after": 60983.05024200323
+  },
+  {
+    "test": "final_mixed_auto_length5",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Female",
+        "kind": "internal",
+        "designation": "M12.7x1.75",
+        "world_span": [
+          15.000000000000009,
+          20.000000000000007
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 4.999999999999998
+      },
+      {
+        "body": "Male",
+        "kind": "external",
+        "designation": "M12x1.75",
+        "world_span": [
+          15.000000000000004,
+          20.000000000000004
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          40.0,
+          0.0,
+          20.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 5830.795965135607,
+    "volume_after": 5461.976372237279
+  },
+  {
+    "test": "final_mixed_same_body_lead",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          3.9999999999999996,
+          24.000000000000004
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -1.7763568394002505e-14,
+          -1.0658141036401504e-14,
+          24.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000004
+      },
+      {
+        "body": "Part",
+        "kind": "external",
+        "designation": "M60x3",
+        "world_span": [
+          -20.000000000000004,
+          0.0
+        ],
+        "start_mode": "Bottom",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          -20.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000004
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 120637.15789964679,
+    "volume_after": 119254.19534253111
+  },
+  {
+    "test": "final_auto_incompatible_mixed_rollback",
+    "passed": true,
+    "error": "plugin: invalid input diameter: Mixed Auto matching needs external cylinders of one nominal diameter. Select a matching group or enter a common nominal diameter.",
+    "rollback": true
+  }
+]

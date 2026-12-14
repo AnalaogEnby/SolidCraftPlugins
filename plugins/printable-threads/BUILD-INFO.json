@@ -1,0 +1,17 @@
+{
+  "version": "0.3.0",
+  "target": "SolidCraft0.42.0desktop",
+  "source_commit": "1b1e940cc48e4d1d5d01971a4be20e2e55647066",
+  "rust": "1.100.0",
+  "wit_bindgen": "0.46.0",
+  "wasm_tools": "1.263.0",
+  "hashes": {
+    "plugin.wasm": "60618615430d69fca6994f4e6d87caf2bd5e97ec250b997e67248cc381565b54",
+    "plugin.json": "7bd7432c46e58fdb0e77c712710e60b3cf6f42ee428bb0e39c34d1269c5ace01"
+  },
+  "rust_tests": 40,
+  "flow_basis_checks": 14,
+  "final_targeted_checks": 6,
+  "auto_prefill_in_open_dialog_supported": false,
+  "new_features_physically_print_tested": false
+}

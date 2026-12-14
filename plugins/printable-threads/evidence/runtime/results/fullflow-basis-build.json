@@ -1,0 +1,7 @@
+{
+  "version": "0.3.0",
+  "component_sha256": "f48c7aa4aabe64f1a10943a92fb8a0c02125c33138a46fb3ee744b1e4b2fde7d",
+  "manifest_sha256": "164d61e26fb4615f285d66812676159614e1e9279d8666757ebaf5427be72719",
+  "checks": 14,
+  "note": "Full-flow basis installed before the localized final Auto-mode length preservation fix. Its exact installed component and manifest bytes are recorded here. Final targeted tests use a fresh final ZIP installation."
+}

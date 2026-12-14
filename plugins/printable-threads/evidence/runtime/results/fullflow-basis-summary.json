@@ -1,0 +1,476 @@
+[
+  {
+    "test": "one_entry_install",
+    "passed": true,
+    "entries": [
+      "solidcraft-printable-threads.thread"
+    ],
+    "approval": "928fa393f360ae5d9dc68f9901737ca1e387e1f1b4a0a830e94b850d3b012afe"
+  },
+  {
+    "test": "different_depth_top",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Long",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          15.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      },
+      {
+        "body": "Short",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          5.000000000000001
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          120.0,
+          0.0,
+          5.000000000000001
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000001
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 54977.8714387996,
+    "volume_after": 56042.17331657506
+  },
+  {
+    "test": "different_depth_bottom",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Long",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          5.0
+        ],
+        "start_mode": "Bottom",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          0.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      },
+      {
+        "body": "Short",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          5.000000000000001
+        ],
+        "start_mode": "Bottom",
+        "start_point": [
+          120.0,
+          0.0,
+          0.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000001
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 54977.8714387996,
+    "volume_after": 56042.17331272821
+  },
+  {
+    "test": "different_depth_picked",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Long",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          5.0
+        ],
+        "start_mode": "Picked end",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          0.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      },
+      {
+        "body": "Short",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          5.000000000000001
+        ],
+        "start_mode": "Picked end",
+        "start_point": [
+          120.0,
+          0.0,
+          0.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000001
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 54977.8714387996,
+    "volume_after": 56042.17331272821
+  },
+  {
+    "test": "same_body_depth_top",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          15.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -45.000000000000014,
+          -1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      },
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          14.999999999999998,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          45.00000000000001,
+          1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000002
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 217314.16529231222,
+    "volume_after": 218548.51292180526
+  },
+  {
+    "test": "same_body_depth_bottom",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          5.0
+        ],
+        "start_mode": "Bottom",
+        "start_point": [
+          -45.000000000000014,
+          -1.0658141036401504e-14,
+          0.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      },
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          14.999999999999998,
+          20.0
+        ],
+        "start_mode": "Bottom",
+        "start_point": [
+          45.00000000000001,
+          1.0658141036401504e-14,
+          14.999999999999998
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.000000000000002
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 217314.16529231222,
+    "volume_after": 218548.51292114943
+  },
+  {
+    "test": "reversed_native_axis_top",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          15.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -3.552713678800501e-15,
+          1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 5.0
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 43982.297151041465,
+    "volume_after": 44526.48346074628
+  },
+  {
+    "test": "horizontal_x_top",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          15.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          20.0,
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14
+        ],
+        "start_reference_axis": "X",
+        "actual_length_mm": 5.0
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 43982.297150058235,
+    "volume_after": 44526.482446649185
+  },
+  {
+    "test": "horizontal_y_reversed_top",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          15.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -3.552713678800501e-15,
+          20.0,
+          -1.0658141036401504e-14
+        ],
+        "start_reference_axis": "Y",
+        "actual_length_mm": 5.0
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 43982.297150058235,
+    "volume_after": 44526.48244778181
+  },
+  {
+    "test": "mixed_manual_two_bodies",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Female",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          0.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.0
+      },
+      {
+        "body": "Male",
+        "kind": "external",
+        "designation": "M60x3",
+        "world_span": [
+          0.0,
+          20.000000000000004
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          120.0,
+          0.0,
+          20.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000004
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 100530.96491624456,
+    "volume_after": 99243.97186042581
+  },
+  {
+    "test": "mixed_manual_same_body",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M60.7x3",
+        "world_span": [
+          3.9999999999999996,
+          24.000000000000004
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          -1.7763568394002505e-14,
+          -1.0658141036401504e-14,
+          24.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000004
+      },
+      {
+        "body": "Part",
+        "kind": "external",
+        "designation": "M60x3",
+        "world_span": [
+          -20.000000000000004,
+          0.0
+        ],
+        "start_mode": "Bottom",
+        "start_point": [
+          -3.552713678800501e-15,
+          -1.0658141036401504e-14,
+          -20.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000004
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 120637.15789964679,
+    "volume_after": 119254.19534253111
+  },
+  {
+    "test": "mixed_auto_drill_and_shaft",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Female",
+        "kind": "internal",
+        "designation": "M12.7x1.75",
+        "world_span": [
+          0.0,
+          20.000000000000007
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000007
+      },
+      {
+        "body": "Male",
+        "kind": "external",
+        "designation": "M12x1.75",
+        "world_span": [
+          0.0,
+          20.000000000000004
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          40.0,
+          0.0,
+          20.000000000000004
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 20.000000000000004
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 5830.795965135607,
+    "volume_after": 4954.94914065272
+  },
+  {
+    "test": "fillet_label_regression",
+    "passed": true,
+    "threads": [
+      {
+        "body": "Part",
+        "kind": "internal",
+        "designation": "M8.3x1.25",
+        "world_span": [
+          2.0,
+          20.0
+        ],
+        "start_mode": "Top",
+        "start_point": [
+          0.0,
+          0.0,
+          20.0
+        ],
+        "start_reference_axis": "Z",
+        "actual_length_mm": 18.0
+      }
+    ],
+    "one_undo": true,
+    "closed": true,
+    "volume_before": 5276.4896267800095,
+    "volume_after": 5371.228662691471
+  },
+  {
+    "test": "blind_floor_still_refused",
+    "passed": true,
+    "error": "plugin: invalid input lead_in: The selected cylinder end is not a verified adjacent planar free hole mouth. Pick its opening end.",
+    "rollback": true
+  }
+]

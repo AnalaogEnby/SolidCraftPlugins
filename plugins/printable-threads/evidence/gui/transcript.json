@@ -1,0 +1,2909 @@
+[
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "plugin.install",
+      "params": {
+        "path": "/workspace/work/printable-threads-v03/dist/solidcraft-printable-threads-0.3.0.zip",
+        "replace": true
+      }
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "capabilities": [
+          "commands@0.1"
+        ],
+        "commands": [
+          "document.inspect",
+          "expr.evaluate",
+          "model.edges",
+          "model.faces",
+          "select.clear",
+          "select.set",
+          "selection.get",
+          "solid.cone",
+          "solid.offset_face",
+          "solid.thread",
+          "timeline.delete",
+          "timeline.redefine"
+        ],
+        "description": "Automatically detect internal and external cylinders, create matching metric threads, choose Top/Bottom starts and optional 45-degree lead-ins.",
+        "entries": [
+          "solidcraft-printable-threads.thread"
+        ],
+        "folder": "/workspace/work/gui-v02/data/solidcraft/plugins/solidcraft-printable-threads",
+        "id": "solidcraft-printable-threads",
+        "installed": true,
+        "name": "Printable Threads",
+        "permissions": {
+          "clock": false,
+          "command_groups": [],
+          "files": [],
+          "net": false
+        },
+        "replaces": "Printable Threads 0.2.0",
+        "version": "0.3.0"
+      }
+    }
+  },
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "doc.open",
+      "params": {
+        "path": "/workspace/work/gui-v03/combined-base-v03.sc"
+      }
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "errors": 0,
+        "features": 3,
+        "name": "combined-base",
+        "path": "/workspace/work/gui-v03/combined-base-v03.sc"
+      }
+    }
+  },
+  {
+    "method": "ui.view",
+    "params": {
+      "view": "fit"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "distance": 181.04926288371263,
+        "fov": 0.0,
+        "pitch": 0.6154797086703874,
+        "roll": 0.0,
+        "target": [
+          -6.029346275866495,
+          6.029346275866496,
+          14.05869255173299
+        ],
+        "up": "z",
+        "yaw": -0.7853981633974483
+      }
+    }
+  },
+  {
+    "method": "ui.at",
+    "params": {
+      "handle": "appbar:plugins"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        219.5,
+        17.0
+      ]
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 219.5,
+      "y": 17.0
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.key",
+    "params": {
+      "key": "Escape"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "select.set",
+      "params": {
+        "items": [
+          {
+            "type": "face",
+            "body": "Part",
+            "point": [
+              30,
+              0,
+              22
+            ]
+          },
+          {
+            "type": "face",
+            "body": "Part",
+            "point": [
+              30,
+              0,
+              -18
+            ]
+          }
+        ]
+      }
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "selected": 2
+      }
+    }
+  },
+  {
+    "method": "ui.at",
+    "params": {
+      "handle": "button:plugin_entry:solidcraft-printable-threads:thread"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        1176.203125,
+        103.0
+      ]
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 1176.203125,
+      "y": 103.0
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 308.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 341.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 374.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 407.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 440.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 473.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 506.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 539.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 572.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 605.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 655.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 655.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.screenshot",
+    "params": {
+      "path": "/workspace/work/gui-v03/main-dialog.png"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "height": 1000,
+        "path": "/workspace/work/gui-v03/main-dialog.png",
+        "width": 1440
+      }
+    }
+  },
+  {
+    "method": "ui.at",
+    "params": {
+      "handle": "plugin_dialog:field:length"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        801.0,
+        440.0
+      ]
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 801.0,
+      "y": 440.0
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.key",
+    "params": {
+      "key": "A",
+      "ctrl": true
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.text",
+    "params": {
+      "text": "5"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.at",
+    "params": {
+      "handle": "plugin_dialog:field:external_start"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        801.0,
+        605.0
+      ]
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 801.0,
+      "y": 605.0
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.screenshot",
+    "params": {
+      "path": "/workspace/work/gui-v03/start-choices.png"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "height": 1000,
+        "path": "/workspace/work/gui-v03/start-choices.png",
+        "width": 1440
+      }
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 735,
+      "y": 692
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.at",
+    "params": {
+      "handle": "plugin_dialog:field:lead_in"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        601.0,
+        539.0
+      ]
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 601.0,
+      "y": 539.0
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.screenshot",
+    "params": {
+      "path": "/workspace/work/gui-v03/mixed-dialog.png"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "height": 1000,
+        "path": "/workspace/work/gui-v03/mixed-dialog.png",
+        "width": 1440
+      }
+    }
+  },
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "document.inspect",
+      "params": {
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "active_sketch": null,
+        "bodies": [
+          {
+            "feature": 1,
+            "name": "Part",
+            "visible": true
+          }
+        ],
+        "dirty": false,
+        "hidden_origin": [],
+        "marker": 3,
+        "metadata": {},
+        "name": "combined-base",
+        "params": [],
+        "path": "/workspace/work/gui-v03/combined-base-v03.sc",
+        "redo": 0,
+        "revision": 44,
+        "selection": [
+          {
+            "body": "Part",
+            "index": 6,
+            "point": [
+              30.0,
+              0.0,
+              22.0
+            ],
+            "type": "face"
+          },
+          {
+            "body": "Part",
+            "index": 1,
+            "point": [
+              30.0,
+              0.0,
+              -18.0
+            ],
+            "type": "face"
+          }
+        ],
+        "sketches": [],
+        "timeline": [
+          {
+            "error": null,
+            "id": 1,
+            "ms": 12.630456,
+            "name": "Cylinder1",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "CylinderFeature",
+            "warning": null
+          },
+          {
+            "error": null,
+            "id": 2,
+            "ms": 31.915881,
+            "name": "Cylinder2",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "CylinderFeature",
+            "warning": null
+          },
+          {
+            "error": null,
+            "id": 3,
+            "ms": 20.286824,
+            "name": "Hole1",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "HoleFeature",
+            "warning": null
+          }
+        ],
+        "undo": 0,
+        "units": "mm"
+      }
+    }
+  },
+  {
+    "method": "ui.at",
+    "params": {
+      "handle": "plugin_dialog:run"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        868.0,
+        655.0
+      ]
+    }
+  },
+  {
+    "method": "ui.click",
+    "params": {
+      "x": 868.0,
+      "y": 655.0
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": null
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": [
+        {
+          "name": "plugin_dialog:field:sizing",
+          "x": 801.0,
+          "y": 298.0
+        },
+        {
+          "name": "plugin_dialog:field:start",
+          "x": 801.0,
+          "y": 331.0
+        },
+        {
+          "name": "plugin_dialog:field:diameter",
+          "x": 801.0,
+          "y": 364.0
+        },
+        {
+          "name": "plugin_dialog:field:pitch",
+          "x": 801.0,
+          "y": 397.0
+        },
+        {
+          "name": "plugin_dialog:field:length",
+          "x": 801.0,
+          "y": 430.0
+        },
+        {
+          "name": "plugin_dialog:field:clearance",
+          "x": 801.0,
+          "y": 463.0
+        },
+        {
+          "name": "plugin_dialog:field:external_clearance",
+          "x": 801.0,
+          "y": 496.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_in",
+          "x": 601.0,
+          "y": 529.0
+        },
+        {
+          "name": "plugin_dialog:field:lead_depth",
+          "x": 801.0,
+          "y": 562.0
+        },
+        {
+          "name": "plugin_dialog:field:external_start",
+          "x": 801.0,
+          "y": 595.0
+        },
+        {
+          "name": "plugin_dialog:run",
+          "x": 868.0,
+          "y": 666.0
+        },
+        {
+          "name": "plugin_dialog:cancel",
+          "x": 795.0,
+          "y": 666.0
+        }
+      ]
+    }
+  },
+  {
+    "method": "ui.handles",
+    "params": {
+      "prefix": "plugin_dialog"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": []
+    }
+  },
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "document.inspect",
+      "params": {
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "active_sketch": null,
+        "bodies": [
+          {
+            "feature": 1,
+            "name": "Part",
+            "visible": true
+          }
+        ],
+        "dirty": true,
+        "hidden_origin": [],
+        "marker": 6,
+        "metadata": {},
+        "name": "combined-base",
+        "params": [],
+        "path": "/workspace/work/gui-v03/combined-base-v03.sc",
+        "redo": 0,
+        "revision": 77,
+        "selection": [],
+        "sketches": [],
+        "timeline": [
+          {
+            "error": null,
+            "id": 1,
+            "ms": 12.630456,
+            "name": "Cylinder1",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "CylinderFeature",
+            "warning": null
+          },
+          {
+            "error": null,
+            "id": 2,
+            "ms": 31.915881,
+            "name": "Cylinder2",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "CylinderFeature",
+            "warning": null
+          },
+          {
+            "error": null,
+            "id": 3,
+            "ms": 20.286824,
+            "name": "Hole1",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "HoleFeature",
+            "warning": null
+          },
+          {
+            "error": null,
+            "id": 7,
+            "ms": 740.861155,
+            "name": "Printable thread",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "ThreadFeature",
+            "warning": "narrowed the 60 mm hole to 57.452405 mm (the M60.7x3 thread's minor diameter) so the thread has material to cut into"
+          },
+          {
+            "error": null,
+            "id": 8,
+            "ms": 623.494696,
+            "name": "Printable internal thread lead-in (45 deg)",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "ConeFeature",
+            "warning": null
+          },
+          {
+            "error": null,
+            "id": 10,
+            "ms": 1388.5654590000001,
+            "name": "Printable thread",
+            "rolled_back": false,
+            "suppressed": false,
+            "type": "ThreadFeature",
+            "warning": null
+          }
+        ],
+        "undo": 1,
+        "units": "mm"
+      }
+    }
+  },
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "inspect.measure",
+      "params": {}
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "bodies": [
+          {
+            "area_mm2": 24353.865275701937,
+            "bbox": {
+              "max": [
+                39.99999999999999,
+                40.0,
+                24.000000000000092
+              ],
+              "min": [
+                -39.99999999999999,
+                -39.99999999999999,
+                -20.000000000000004
+              ]
+            },
+            "center_of_mass": [
+              0.021592157004359697,
+              0.02098140659611246,
+              0.961454561789076
+            ],
+            "closed": true,
+            "density_g_cm3": 1.29,
+            "edges": 45,
+            "face_types": {
+              "cone": 2,
+              "cylinder": 6,
+              "other": 4,
+              "plane": 7
+            },
+            "faces": 19,
+            "kernel": {
+              "edges": 70,
+              "faces": 28,
+              "shells": 1,
+              "vertices": 46
+            },
+            "mass_g": 154.89476877242777,
+            "material": "Default",
+            "measured_by": "smlib",
+            "name": "Part",
+            "notes": [],
+            "vertices": 30,
+            "volume_mm3": 120073.4641646727
+          }
+        ],
+        "body_count": 1,
+        "total": {
+          "area_mm2": 24353.865275701937,
+          "edges": 45,
+          "faces": 19,
+          "mass_g": 154.89476877242777,
+          "open_bodies_skipped": 0,
+          "vertices": 30,
+          "volume_mm3": 120073.4641646727
+        }
+      }
+    }
+  },
+  {
+    "method": "ui.screenshot",
+    "params": {
+      "path": "/workspace/work/gui-v03/mixed-result.png"
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "height": 1000,
+        "path": "/workspace/work/gui-v03/mixed-result.png",
+        "width": 1440
+      }
+    }
+  },
+  {
+    "method": "engine.execute",
+    "params": {
+      "command": "file.save_as",
+      "params": {
+        "path": "/workspace/work/gui-v03/mixed-top-bottom-length5.sc",
+        "cache": false
+      }
+    },
+    "reply": {
+      "id": 1,
+      "ok": true,
+      "result": {
+        "bytes": 1261,
+        "name": "mixed-top-bottom-length5",
+        "path": "/workspace/work/gui-v03/mixed-top-bottom-length5.sc"
+      }
+    }
+  }
+]

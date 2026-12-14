@@ -1,0 +1,75 @@
+[
+  {
+    "display_value": 60.0,
+    "name": "ThreadDiameter",
+    "unit": "mm",
+    "value": 60.0
+  },
+  {
+    "display_value": 3.0,
+    "name": "ThreadPitch",
+    "unit": "mm",
+    "value": 3.0
+  },
+  {
+    "display_value": 0.35,
+    "name": "ThreadClearance",
+    "unit": "mm",
+    "value": 0.35
+  },
+  {
+    "display_value": 8.0,
+    "name": "ThreadLength",
+    "unit": "mm",
+    "value": 8.0
+  },
+  {
+    "display_value": 60.7,
+    "kind": "length",
+    "ok": true,
+    "references": [
+      "ThreadDiameter",
+      "ThreadClearance"
+    ],
+    "value": 60.7
+  },
+  {
+    "display_value": 3.0,
+    "kind": "length",
+    "ok": true,
+    "references": [
+      "ThreadPitch"
+    ],
+    "value": 3.0
+  },
+  {
+    "display_value": 8.0,
+    "kind": "length",
+    "ok": true,
+    "references": [
+      "ThreadLength"
+    ],
+    "value": 8.0
+  },
+  {
+    "error": "unknown parameter `UnknownParameter`",
+    "ok": false,
+    "references": [
+      "UnknownParameter"
+    ]
+  },
+  {
+    "display_value": 30.0,
+    "kind": "length",
+    "ok": true,
+    "references": [],
+    "value": 30.0
+  },
+  {
+    "error": "cannot add a length and an angle",
+    "ok": false,
+    "references": [
+      "ThreadClearance"
+    ]
+  }
+]

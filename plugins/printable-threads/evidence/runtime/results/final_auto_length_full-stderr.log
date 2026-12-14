@@ -1,0 +1,1 @@
+solidcraft mcp: files limited to /workspace/work/integration-v03/data/solidcraft/recovery, /tmp/solidcraft-mcp-41248-3573e01, /workspace/work/integration-v03, /workspace/work/integration-v03/data/solidcraft/plugins and the folders of designs opened or saved here (--allow-path DIR adds one, --allow-any-path lifts the limit)

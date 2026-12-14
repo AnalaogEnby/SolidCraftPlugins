@@ -1,0 +1,151 @@
+{
+  "id": "solidcraft-printable-threads",
+  "name": "Printable Threads",
+  "version": "0.3.0",
+  "description": "Automatically detect internal and external cylinders, create matching metric threads, choose Top/Bottom starts and optional 45-degree lead-ins.",
+  "capabilities": [
+    "commands@0.1"
+  ],
+  "runtime": {
+    "module": "plugin.wasm",
+    "entries": [
+      {
+        "name": "thread",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "required": [
+            "sizing",
+            "start",
+            "diameter",
+            "pitch",
+            "length",
+            "clearance",
+            "external_clearance",
+            "lead_in",
+            "lead_depth",
+            "external_start"
+          ],
+          "properties": {
+            "sizing": {
+              "type": "string",
+              "title": "Sizing mode",
+              "enum": [
+                "Manual",
+                "Auto"
+              ],
+              "default": "Manual",
+              "description": "Manual uses the fields below (individual fields can also say auto). Auto calculates nominal diameter, ISO coarse pitch and clearance at Run; Thread length stays as entered. SolidCraft0.42 cannot prefill an open plugin dialog."
+            },
+            "start": {
+              "type": "string",
+              "title": "Start end",
+              "enum": [
+                "Top",
+                "Bottom",
+                "Picked end"
+              ],
+              "default": "Top",
+              "description": "Top = larger world Z; for horizontal axes, larger Y then X. Bottom is the opposite. Picked end uses the near end. Applies to each cylinder independently."
+            },
+            "diameter": {
+              "type": "string",
+              "title": "Nominal diameter",
+              "default": "60",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Millimetres, length expression, or auto. Mixed auto selection uses the external cylinder diameter as common nominal size."
+            },
+            "pitch": {
+              "type": "string",
+              "title": "Pitch",
+              "default": "3",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Millimetres, expression, or auto ISO coarse pitch. M60 coarse is5.5; for M60x3 keep3."
+            },
+            "length": {
+              "type": "string",
+              "title": "Thread length",
+              "default": "20",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Millimetres, persistent native expression, or auto for full selected face. Limited length starts at the explicitly chosen end."
+            },
+            "clearance": {
+              "type": "string",
+              "title": "Internal radial clearance",
+              "default": "0.35",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Applied only to internal cylinders. Number/expression or auto = calibrated0.35mm capped at half profile depth. Only M60x3 has print feedback."
+            },
+            "external_clearance": {
+              "type": "string",
+              "title": "External radial clearance",
+              "default": "0",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Applied only to external cylinders. Positive values shrink the whole selected shaft before threading. auto uses0."
+            },
+            "lead_in": {
+              "type": "boolean",
+              "title": "45-degree lead-in",
+              "default": false,
+              "description": "Add lead-in at the selected start end. The chosen end must be a free opening/end."
+            },
+            "lead_depth": {
+              "type": "string",
+              "title": "Lead-in depth",
+              "default": "auto",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "auto =0.613435 times pitch. Explicit parameter expressions remain linked to the native feature."
+            },
+            "external_start": {
+              "type": "string",
+              "title": "External start override",
+              "enum": [
+                "Same as Start",
+                "Top",
+                "Bottom",
+                "Picked end"
+              ],
+              "default": "Same as Start",
+              "description": "For a part with female thread above and male thread below, choose Start Top and External start Bottom."
+            }
+          }
+        },
+        "slots": [
+          {
+            "kind": "menu",
+            "name": "Printable thread"
+          },
+          {
+            "kind": "ribbon",
+            "name": "Printable thread"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      "document.inspect",
+      "expr.evaluate",
+      "model.edges",
+      "model.faces",
+      "select.clear",
+      "select.set",
+      "selection.get",
+      "solid.cone",
+      "solid.offset_face",
+      "solid.thread",
+      "timeline.delete",
+      "timeline.redefine"
+    ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 64,
+      "deadline_ms": 30000
+    }
+  }
+}
