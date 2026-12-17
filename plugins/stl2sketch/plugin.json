@@ -1,0 +1,71 @@
+{
+  "id": "solidcraft-stl2sketch",
+  "name": "STL2SKETCH",
+  "version": "0.1.0",
+  "description": "Create a sketch from a flat side of an imported STL (mesh) body, lying on that side, to model onto the STL.",
+  "min_host_version": "0.67.0",
+  "capabilities": [
+    "commands@0.1"
+  ],
+  "runtime": {
+    "module": "plugin.wasm",
+    "commands": [
+      "document.inspect",
+      "model.faces",
+      "sketch.create",
+      "sketch.finish",
+      "sketch.fit_curves_to_section",
+      "sketch.inspect",
+      "sketch.replace",
+      "timeline.delete"
+    ],
+    "limits": {
+      "fuel": 4000000000,
+      "memory_mib": 128,
+      "deadline_ms": 60000
+    },
+    "entries": [
+      {
+        "name": "sketch-from-face",
+        "effect": "edit",
+        "slots": [
+          {"kind": "menu", "name": "STL2SKETCH", "label": "STL to sketch"},
+          {"kind": "ribbon", "name": "Model", "label": "STL to sketch"}
+        ],
+        "input_schema": {
+          "type": "object",
+          "title": "STL to sketch",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Create sketch",
+          "required": ["face"],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Flat side",
+              "description": "Click a flat side of the STL body, near its middle. A flat face of a solid body works too.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {"version": 1, "accept": ["face"]}
+            },
+            "name": {
+              "type": "string",
+              "title": "Sketch name",
+              "description": "Empty: STL2SKETCH <body>.",
+              "default": "",
+              "maxLength": 120
+            },
+            "inset": {
+              "type": "number",
+              "title": "Section depth",
+              "description": "How far below the picked side the STL is cut to find its outline. Keep it small; raise it only for rough scanned meshes.",
+              "unit": "mm",
+              "default": 0.02,
+              "exclusiveMinimum": 0,
+              "maximum": 5
+            }
+          }
+        }
+      }
+    ]
+  }
+}

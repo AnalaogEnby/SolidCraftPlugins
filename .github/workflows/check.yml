@@ -1,9 +1,9 @@
-name: Printable Threads
+name: Plugins
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  check:
+  printable-threads:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,3 +23,23 @@ jobs:
           path: |
             plugins/printable-threads/dist/*.zip
             plugins/printable-threads/dist/*.sha256
+  stl2sketch:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/stl2sketch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - run: bash scripts/check.sh
+      - run: cargo install --locked wasm-tools --version 1.263.0
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stl2sketch-build
+          path: |
+            plugins/stl2sketch/dist/*.zip
+            plugins/stl2sketch/dist/*.sha256
