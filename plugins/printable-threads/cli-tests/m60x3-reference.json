@@ -1,0 +1,69 @@
+{
+  "entry": "thread",
+  "design": "m60-pair.sc",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Shaft",
+        "index": 0,
+        "point": [
+          30,
+          0,
+          15
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Nut",
+        "index": 3,
+        "point": [
+          150,
+          0,
+          10
+        ]
+      }
+    ],
+    "sizing": "Manual",
+    "start": "Top",
+    "external_start": "Same as Start",
+    "diameter": "60",
+    "pitch": "3",
+    "length": "20",
+    "clearance": "0.35",
+    "external_clearance": "0",
+    "lead_in": true,
+    "lead_depth": "auto"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "version": "0.4.0",
+        "count": 2,
+        "mixed_matching": true,
+        "threads": [
+          {
+            "kind": "external",
+            "effective_designation": "M60x3",
+            "radial_clearance_mm": 0,
+            "lead_in": true,
+            "actual_length_mm": 20
+          },
+          {
+            "kind": "internal",
+            "effective_designation": "M60.7x3",
+            "radial_clearance_mm": 0.35,
+            "lead_in": true,
+            "actual_length_mm": 20
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2,
+      "total": {
+        "volume_mm3": 153955.8284
+      }
+    }
+  }
+}

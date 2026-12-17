@@ -3,8 +3,9 @@
 ## Scope and first actions
 
 This repository is the development home of independent SolidCraft desktop command
-plugins. **Printable Threads** (imported release **0.3.0**, targeting **SolidCraft 0.42.0**)
-is described by most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
+plugins. **Printable Threads** (imported release **0.3.0** for **SolidCraft 0.42.0**; current
+source **0.4.0** for **SolidCraft 0.67.0+**, see "Port to SolidCraft 0.67" below) is described by
+most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
 SolidCraft **0.67.0+**) has its own section near the end. The user explicitly excluded the
 separate Texture Displacement project: do not import its source, artifacts, converter or
 dependencies.
@@ -57,7 +58,8 @@ read `plugin.json` for authoritative defaults and field order.
   axes use larger Y, then X. Bottom is opposite. Axis sign must not change this.
   Picked end uses the selected point. External start override allows female Top and
   male Bottom on the same part.
-- Auto computes at Run; it does not fill the open dialog. For M60, ISO coarse pitch
+- Auto computes at Run. Since 0.4.0 the dialog hook also writes the Auto values into the open
+  (greyed-out) fields; Run still recomputes them. For M60, ISO coarse pitch
   is **5.5 mm**, not3. Preserve Manual/Pitch3 for the user's M60×3 case.
 - A smooth cylinder cannot reveal an intended fine pitch. A tap-drill hole does not
   uniquely identify its intended nominal thread. Describe auto values as suggestions.
@@ -132,15 +134,16 @@ analytic45-degree geometry, at the chosen start, without damaging unrelated mate
 
 ## Host API, runtime and safety invariants
 
-Target WIT: `craft:plugin@0.1.0`, world `command-plugin`; capability `commands@0.1`.
+Target WIT since 0.4.0: `craft:plugin@0.2.0`, world `command-dialog-plugin`; capabilities
+`commands@0.2`, `dialog@0.1`, `user-storage@0.1` (0.3.0 used `craft:plugin@0.1.0`).
 The artifact must be a **WebAssembly component**, not a raw core wasm, Python script,
 DLL or native executable. No WASI/network/process fallback exists.
 
-Manifest command grants are exact IDs. Add only commands actually needed. No UI
-capability or custom guest callback/button exists in 0.42. The host generates a static
-scalar form; guest code runs on Run. An actual Auto button that mutates open fields
-requires a host extension. Adding imaginary manifest fields or `ui@0.1` does not work.
-Even entries without slots can appear in the host menu; keep the unified single entry.
+Manifest command grants are exact IDs. Add only commands actually needed. SolidCraft 0.42
+had no dialog callback; 0.67's `dialog@0.1` hook (`dialog_hook: true`, export
+`dialog-provider.update-fields`) is read-only (no edit commands, 250 ms, 10M fuel, 16 MiB) and may
+only patch visible/enabled/choices/default/value/hint of existing fields. Even entries without
+slots can appear in the host menu; keep the unified single entry.
 
 Each edit invocation runs in a scratch transaction and must yield one Undo step.
 Any host refusal can poison the transaction even if guest code catches the error.
@@ -176,16 +179,18 @@ a different valid binary; never claim historical byte identity without checking 
 verification. CI additionally builds/validates the WASM component and uploads a ZIP build artifact. CI does not currently run a graphical
 SolidCraft instance or CAD host tests, and does not claim release deployment.
 
-For actual CAD validation install the official **0.42.0** CLI separately and run:
+For actual CAD validation of 0.4.0+ use the official 0.67.0+ `solidcraft-cli` (it is in the
+release `.deb`: `dpkg-deb -x solidcraft-linux-x86_64.deb x`, then `x/usr/bin/solidcraft-cli`):
 
 ```sh
-python3 tools/prepare-original.py
-SOLIDCRAFT_CLI=/absolute/path/solidcraft-cli bash tools/test-host.sh
+bash build.sh
+SOLIDCRAFT_CLI=/absolute/path/solidcraft-cli bash scripts/cli-test.sh [--out DIR]
 ```
 
-To test a new component, run build.sh first and skip prepare-original.py (which restores
-the old package). Harness output defaults to ignored `test-output/`; override with
-THREAD_TEST_OUTPUT. Do not overwrite archived evidence with newly generated logs.
+Cases are `cli-tests/*.json` (kept out of the ZIP); their `.sc` designs are rebuilt with
+`solidcraft-cli run scripts/fixtures/<name>.json --param-check strict --save cli-tests/<name>.sc`.
+`tools/test-host.sh` and `tests/host/` are the 0.42-era Python harness, kept as history.
+Do not overwrite archived evidence with newly generated logs.
 
 For geometry changes cover native modeled features, effective diameter and unchanged
 pitch, multiple depths with length5/Top/Bottom, reversed/horizontal axes, mixed inner/
@@ -197,6 +202,26 @@ CAD checks, GUI checks and actual physical print feedback. The original report r
 40 Rust tests,14 flow checks and6 targeted checks; not every historical scenario used
 the same intermediate binary. New behavior has no physical print validation unless the
 user supplies it.
+
+## Port to SolidCraft 0.67 (Printable Threads 0.4.0)
+
+- 0.3.0 fails on 0.67: `solid.thread` refuses `form` ("give `series`"); without it the series
+  follows the designation (`M60.7x3` resolves as `iso_metric_fine`, custom sizes work). The
+  catalogue also refuses float noise, so designations go through `designation()` (6 decimals).
+- `timeline.redefine` keeps the created feature's name; the final name is passed at creation.
+- Native `solid.thread` now has `clearance` (radial, whole profile), `tip`/chamfer for holes too,
+  `offset`, `to_bottom`, multi-face `faces`. Verified on 0.67: plugin M60.7x3 internal equals
+  native M60x3 `clearance: 0.35` to the last digit of volume. The plugin still uses its own
+  effective designation and cone lead-in (unchanged, print-verified geometry); switching to the
+  native options is possible future work and needs its own verification.
+- Faces come from the `faces` selection field (`select.set` then the old `selection.get` path).
+  The hook tells sides with `inspect.classify_points` (normal vs. radial), read-only; Run still
+  uses the native thread probe. Remembered settings: user-storage key `last_settings`.
+- Each face costs about 11 host calls with lead-in; the default host ceiling is 256 calls, so
+  very large selections can hit it (same as 0.3.0).
+- Verified 2026-12-17: 7 `plugin test` cases on solidcraft-cli 0.67.0, and a headless `plugin.run`
+  in the user's SolidCraft (M60x3 pair, same volume as the CLI). Not yet verified: the live
+  dialog in the GUI (picking, hook hints, Auto prefill) and a new physical print.
 
 ## STL2SKETCH (plugins/stl2sketch)
 
@@ -231,9 +256,7 @@ Preserve its existing audience and historical versions. The Site is a separate d
 GitHub commits do not publish it. Do not commit Site credentials or copy unrelated Site
 content into this repository. Do not change visibility/sharing without user instruction.
 
-Work is currently a handover/import, not a host API extension. Do not claim a true
-Auto-prefill button, general parametric D/P binding or a universally calculated print
-fit. Useful future work can target those explicit host limitations, additional measured
+Do not claim general parametric D/P binding or a universally calculated print fit. Useful future work can target those explicit host limitations, additional measured
 print presets and broader assembly support, with source evidence and reproducible tests.
 Keep changes focused; state what changed, how verified and which limits remain. User
 instructions supersede this handover. This is a repository AGENTS.md, not the user's

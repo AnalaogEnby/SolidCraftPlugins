@@ -14,7 +14,7 @@ for d in ['examples','evidence']:shutil.copytree(ROOT/d,out/d)
 source=out/'source';source.mkdir()
 for f in ['Cargo.toml','Cargo.lock','build.sh','README.md','ANLEITUNG-DE.md','PRUEFBERICHT-DE.md','CHANGELOG.md','LICENSE','LICENSE-SOLIDCRAFT-MIT','LICENSE-SOLIDCRAFT-APACHE','THIRD-PARTY-NOTICES.md']:
  shutil.copyfile(ROOT/f,source/f)
-for d in ['src','tests','wit','scripts']:
+for d in ['src','tests','cli-tests','wit','scripts']:
  shutil.copytree(ROOT/d,source/d,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
 shutil.copyfile(ROOT/'plugin.json',source/'plugin-manifest.json')
 # A source build also needs examples and evidence for this packager.

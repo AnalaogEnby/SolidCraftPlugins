@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0
+
+- Runs on SolidCraft 0.67.0 and later (`min_host_version`). 0.3.0 failed there on every run: the
+  Thread command dropped its `form` input, and the thread catalogue refuses designations with
+  float noise such as `M60.00000000000001x3`. Designations are now written cleanly (`M60.7x3`).
+- Built against `craft:plugin@0.2.0` (world `command-dialog-plugin`, wit-bindgen 0.57.1) with the
+  capabilities `commands@0.2`, `dialog@0.1` and `user-storage@0.1`.
+- Faces are picked in the dialog's own **Cylindrical faces** field; a selection made before
+  opening the dialog is taken over.
+- Dialog hook: Auto fills diameter, ISO coarse pitch and clearance into the open dialog; hints show
+  which picks are internal and external, and fields that do not apply are greyed out. Sizes Auto
+  cannot handle are flagged before Run.
+- The dialog remembers start, length, lead-in and (from Manual runs) clearances per user.
+- Thread features are named by their result again (`Printable internal M60x3 +0.35 radial`): the
+  0.67 `timeline.redefine` keeps the name a feature was created with.
+- Declared field order, sections, a **Create threads** button, and disabled fields where they do
+  not apply (sizing fields in Auto, lead-in depth without lead-in).
+- Geometry is unchanged: on SolidCraft 0.67 the M60x3 pair with 0.35 mm internal clearance has
+  exactly the volume of SolidCraft's own thread with `clearance: 0.35`.
+- New host test cases in `cli-tests/` for `solidcraft-cli plugin test`.
+
 ## 0.3.0
 
 - One menu action detects internal/external cylinders automatically, including mixed mating selections.

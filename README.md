@@ -6,7 +6,7 @@ to its releases.
 | Plugin | Version | SolidCraft | Releases |
 |---|---|---|---|
 | [STL2SKETCH](#stl2sketch) | 0.1.1 | 0.67.0 or later | [all STL2SKETCH releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=STL2SKETCH&expanded=true) |
-| [Printable Threads](#printable-threads) | 0.3.0 | 0.42.0 | [all Printable Threads releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) |
+| [Printable Threads](#printable-threads) | 0.4.0 | 0.67.0 or later (0.3.0: 0.42.0 only) | [all Printable Threads releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) |
 
 Every release carries the plugin name in its title ("STL2SKETCH 0.1.1", "Printable Threads 0.3.0")
 and in its tag (`stl2sketch-v<version>` or `printable-threads-v<version>`). The links above search
@@ -68,46 +68,48 @@ bash build.sh          # dist/solidcraft-stl2sketch-<version>.zip
 
 ## Printable Threads
 
-Modeled metric internal and external threads for SolidCraft 0.42.0 with radial print clearance,
-multi-selection, Top/Bottom start, automatic side detection and an optional lead-in.
+Modeled metric internal and external threads with radial print clearance, multi-selection,
+Top/Bottom start, automatic side detection and an optional lead-in. Version 0.4.0 needs
+SolidCraft **0.67.0 or later**. Version 0.3.0 only runs on SolidCraft 0.42: on 0.67 every run
+fails, because SolidCraft's Thread command no longer accepts the `form` input it sends.
 
-**Releases:** [all Printable Threads releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) ·
-[latest: 0.3.0](https://github.com/AnalaogEnby/SolidCraftPlugins/releases/tag/printable-threads-v0.3.0)
+**Releases:** [all Printable Threads releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true)
 
 ### Install
 
-1. Download `solidcraft-printable-threads-0.3.0.zip` from the
-   [release](https://github.com/AnalaogEnby/SolidCraftPlugins/releases/tag/printable-threads-v0.3.0).
-   The same unmodified file is also in the repository under
+1. Download `solidcraft-printable-threads-0.4.0.zip` from the Printable Threads 0.4.0 release
+   (see the link above). The unmodified 0.3.0 download for SolidCraft 0.42 stays under
    [releases/0.3.0/](releases/0.3.0/solidcraft-printable-threads-0.3.0.zip).
 2. In SolidCraft choose **Plugins › Install plugin…** and install the ZIP. Replace an existing
-   version and restart SolidCraft once afterwards.
-3. Menu entry: **Printable thread**.
+   version and restart SolidCraft once afterwards, so the new dialog is loaded.
+3. Menu and ribbon entry: **Printable thread**.
 
 The [previous download page](https://solidcraft-printable-threads-download.mapletoffee4.chatgpt.site/)
-remains an additional download source; Git pushes do not change it.
+remains an additional download source for older versions; Git pushes do not change it.
 
 ### Use
 
-1. Select one or more cylindrical faces (up to 32; internal and external can be mixed).
-2. Open **Printable thread**. The side of each face (internal/external) is detected automatically.
-3. Set nominal size, pitch, length and clearance; choose the start end explicitly
-   (**Top** is the default, **External start override** can set another end for external threads).
-4. Optionally enable the 45° lead-in, then **Run**.
+1. Open **Printable thread**. Faces selected beforehand are taken over; otherwise click
+   cylindrical faces into the **Cylindrical faces** field (up to 32; holes and shafts can be mixed).
+   The hint under the field says which picks are internal and which external.
+2. **Sizing mode Manual** keeps your numbers (default M60×3, length 20, internal clearance 0.35).
+   **Auto** fills nominal diameter, ISO coarse pitch and clearance from the picked faces right in
+   the open dialog, and computes them again at Run.
+3. Choose the start end (**Top** by default; **External start override** can set another end for
+   external threads), optionally the 45° lead-in, then **Create threads**.
 
-All threads of one run form a single Undo step; an error rolls back the whole run.
+All threads of one run form a single Undo step; an error rolls back the whole run. The dialog
+remembers start, length, clearances and lead-in for next time (per user, not in the design).
 
 Tested FDM starting point: **M60×3**, internal **0.35 mm radial**, external 0.
 For M60, Auto picks the coarse pitch 5.5 mm; for M60×3 choose Manual/Pitch 3 explicitly.
 
-More: [German guide](plugins/printable-threads/ANLEITUNG-DE.md) ·
-[German test report](plugins/printable-threads/PRUEFBERICHT-DE.md) ·
-[changelog](plugins/printable-threads/CHANGELOG.md)
+More: [plugin README](plugins/printable-threads/README.md) ·
+[changelog](plugins/printable-threads/CHANGELOG.md) ·
+German guide and test report for 0.3.0: [ANLEITUNG-DE](plugins/printable-threads/ANLEITUNG-DE.md),
+[PRUEFBERICHT-DE](plugins/printable-threads/PRUEFBERICHT-DE.md)
 
 ### Build and check
-
-The original release was built with Rust 1.100.0, wit-bindgen 0.46.0 and wasm-tools 1.263.0;
-`Cargo.lock` is committed.
 
 ```sh
 bash tools/bootstrap.sh
@@ -116,22 +118,26 @@ bash scripts/check.sh
 bash build.sh
 ```
 
-The ZIP is written to `plugins/printable-threads/dist/`. A new build is not automatically
-byte-identical to the historical download.
+The ZIP is written to `plugins/printable-threads/dist/`. A new build is not byte-identical to an
+earlier download.
 
 ### Tests with a real CAD host
 
-Install the official SolidCraft 0.42.0 CLI separately; it is not part of this repository.
+`cli-tests/` holds test cases for `solidcraft-cli plugin test` (SolidCraft 0.67.0 or later; the CLI
+ships in the `.deb`, `.rpm` and AppImage packages):
 
 ```sh
-python3 tools/prepare-original.py  # or run build.sh first
-SOLIDCRAFT_CLI=/absolute/path/solidcraft-cli bash tools/test-host.sh
+bash build.sh
+SOLIDCRAFT_CLI=/absolute/path/solidcraft-cli bash scripts/cli-test.sh
 ```
 
-Runtime logs and isolated app data go to `plugins/printable-threads/test-output/` (ignored);
-`THREAD_TEST_OUTPUT` changes the target. The host test checks real native thread features,
-starts, internal/external detection, lead-in and rollback; Rust tests alone do not replace this
-CAD check. Historical evidence is under `evidence/`, example designs under `examples/`.
+They run the built plugin on the real host against small saved designs (made by the scripts in
+`scripts/fixtures/`): the M60×3 reference pair with and without lead-in, a part with a female
+thread on top and a male one below, Auto sizing and two refusals. The M60×3 case also checks
+that the plugin's effective-designation clearance gives exactly the volume of SolidCraft's own
+`clearance: 0.35` thread. The older Python harness under `tests/host/` was written for
+SolidCraft 0.42 and is kept as history. Historical evidence is under `evidence/`, example designs
+under `examples/`.
 
 ---
 

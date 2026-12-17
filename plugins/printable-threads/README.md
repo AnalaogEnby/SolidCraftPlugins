@@ -1,26 +1,36 @@
-# Printable Threads 0.3.0
+# Printable Threads 0.4.0
 
-Independent native-command plugin for SolidCraft **0.42.0 desktop**. This release
-uses one menu/ribbon action, detects each selected cylindrical face as internal
-or external, and produces native modeled right-hand metric threads.
+Independent native-command plugin for SolidCraft **0.67.0 or later** (desktop). It
+uses one menu/ribbon action, detects each picked cylindrical face as internal or
+external, and produces native modeled right-hand metric threads. Version 0.3.0 was
+built for SolidCraft 0.42.0 and fails on 0.67, whose Thread command no longer takes
+the `form` input; 0.4.0 is the port to the current plugin API.
 
 ## Install
 
-Download the versioned ZIP from the private download page. Choose **Plugins >
+Download the versioned ZIP from the GitHub release. Choose **Plugins >
 Install plugin...**, replace the installed package, then restart SolidCraft once
 to refresh any open/cached plugin forms. Existing native features keep their values.
 
 ## One dialog
 
-Select 1–32 cylindrical faces on source parts and open **Printable thread**.
-The plugin detects the side through the native evaluator, not a diameter or
-surface-normal guess. Mixed internal/external selections are supported in one
-atomic transaction and one Undo step.
+Open **Printable thread** and pick 1–32 cylindrical faces on source parts in the
+**Cylindrical faces** field (faces selected before opening the dialog are taken
+over). At Run the plugin detects each side through the native evaluator, not a
+diameter or surface-normal guess. Mixed internal/external selections are supported
+in one atomic transaction and one Undo step.
+
+While the dialog is open, a read-only dialog hook (`dialog@0.1`) shows under the
+faces field which picks are internal and which external, greys out the clearance
+and start fields that do not apply to the picked sides, and in Auto mode writes the
+computed diameter, pitch and clearance into the open fields. The hook never edits
+the design; Run computes everything again with the same rules.
 
 | Input | Meaning |
 |---|---|
 | Sizing mode: Manual | Use the fields below. Each scalar field can also contain `auto`. |
-| Sizing mode: Auto | Calculate nominal diameter, ISO coarse pitch and clearance **at Run**. Thread length remains as entered. |
+| Cylindrical faces | 1–32 picked faces: holes, shafts or both. |
+| Sizing mode: Auto | Fill nominal diameter, ISO coarse pitch and clearance from the picks in the open dialog (greyed out), and compute them again at Run. Thread length remains as entered. |
 | Start end | `Top`, `Bottom`, or `Picked end`; default `Top`. |
 | Nominal diameter / Pitch | Number in mm, SolidCraft length expression, or `auto`. Defaults `60` / `3`. |
 | Thread length | Number, persistent length expression, or `auto` for the complete selected cylinder; default `20`. |
@@ -66,13 +76,26 @@ need calibration. Manual or combined mating clearances that remove all radial
 engagement are refused. Unsuitable internal bore diameters are prepared to the
 effective minor cylinder before threading, affecting the entire selected face.
 
-## Auto button limitation in SolidCraft 0.42.0
+## Auto in the open dialog
 
-This host exposes static schema forms, no guest UI controls or field-change
-callbacks. The guest runs only at Run. Therefore **Auto mode computes at Run;
-it does not prefill the open dialog**, and this release contains no fake Auto
-button. A real calculate-and-prefill button requires a SolidCraft host/API change.
-The earlier separate read-only suggestion menu is replaced by the single action.
+SolidCraft 0.42 had no way for a plugin to change an open dialog, so 0.3.0 could
+only compute Auto at Run. SolidCraft 0.67's dialog hook lifts that limit: in Auto
+mode the dialog shows the actual values (for example `20`, `2.5`, `0.35` for a
+20 mm shaft and hole) as soon as faces are picked. When the picks differ in size,
+the fields say `auto` and each cylinder is sized on its own at Run. A size that is
+no ISO coarse nominal (say 23.4 mm) is flagged in the dialog before Run: use Manual.
+In Manual mode the fields keep your numbers; the pitch hint only shows what Auto
+would use. Auto values remain suggestions from a smooth cylinder, as described above.
+
+## Remembered settings
+
+After a successful run the plugin stores start, external start, thread length,
+lead-in and lead-in depth, and in Manual mode both clearances, with
+`user-storage@0.1`. The next dialog starts from them; edited fields always win.
+They are kept per user in SolidCraft's settings folder, never in a design, and
+writing them adds no Undo step. Scripts and agent calls that leave one of these
+inputs out get the remembered value too; inputs they supply are used as given.
+Diameter, pitch and sizing mode are not remembered.
 
 ## Parameters and native results
 
@@ -91,8 +114,10 @@ by pipes embedded in fillet/chamfer face names. Complete current names are match
 without splitting their contents. Genuine ambiguity and blind floors remain
 refused, with the complete invocation rolled back.
 
-Guest permissions remain limited to the exact manifest command grants. No file,
-network, clock or sensitive command-group access is requested. Native CAD limits
+Guest permissions remain limited to the exact manifest command grants (0.4.0 adds
+`inspect.classify_points` for the dialog hook). No file, network, clock or sensitive
+command-group access is requested. Capabilities: `commands@0.2`, `dialog@0.1`,
+`user-storage@0.1`; `min_host_version` is 0.67.0. Native CAD limits
 and boolean/offset refusals still apply; no partial target edits are committed.
 
 ## Build
@@ -109,4 +134,8 @@ cargo test --locked
 complete source, lockfile, host WIT and licence texts under `source/`. Its manifest
 is named `source/plugin-manifest.json` because the installer accepts exactly one
 `plugin.json`; `build.sh` restores the source manifest filename on extraction.
-See the verification report and evidence for actual host and GUI tests.
+
+Host tests: `SOLIDCRAFT_CLI=/path/to/solidcraft-cli bash scripts/cli-test.sh` runs
+`cli-tests/*.json` through `solidcraft-cli plugin test` on the real host. The cases
+are kept out of the release ZIP. The German report and `evidence/` describe the
+0.3.0 tests on SolidCraft 0.42.
