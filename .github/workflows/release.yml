@@ -1,48 +1,46 @@
 name: Release
-# Publishing a GitHub release whose tag is `<plugin>-v<version>` (for example
-# `stl2sketch-v0.1.1` or `printable-threads-v0.3.0`) builds or picks that plugin's ZIP and
-# attaches it with its SHA-256 file. A version archived under releases/<version>/ is attached
-# byte for byte instead of a rebuild (Printable Threads 0.3.0 keeps its original download).
+# Run from the Actions tab (Release › Run workflow) and pick a plugin. The workflow reads the
+# version from plugins/<plugin>/plugin.json, tags the commit `<plugin>-v<version>` and publishes
+# a GitHub release with the plugin's ZIP and SHA-256 file. Notes come from
+# plugins/<plugin>/release-notes/<version>.md. A version archived under releases/<version>/
+# (Printable Threads 0.3.0) is attached byte for byte instead of a rebuild.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
-      tag:
-        description: Release tag, e.g. stl2sketch-v0.1.1
+      plugin:
+        description: Plugin to release
         required: true
+        type: choice
+        options: [stl2sketch, printable-threads]
 permissions:
   contents: write
+concurrency:
+  group: release-${{ inputs.plugin }}
 jobs:
-  assets:
+  release:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      PLUGIN: ${{ inputs.plugin }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-      - name: Resolve plugin and version
+      - name: Resolve version
         run: |
           set -euo pipefail
-          plugin="${TAG%-v*}"; version="${TAG##*-v}"
-          test -d "plugins/$plugin" || { echo "No plugin folder plugins/$plugin for tag $TAG" >&2; exit 1; }
-          manifest_version=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['version'])" "plugins/$plugin/plugin.json")
-          id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "plugins/$plugin/plugin.json")
-          archived="releases/$version/$id-$version.zip"
-          if [ ! -f "$archived" ] && [ "$manifest_version" != "$version" ]; then
-            echo "Tag version $version does not match plugin.json version $manifest_version" >&2; exit 1
-          fi
-          { echo "PLUGIN=$plugin"; echo "VERSION=$version"; echo "ID=$id"; echo "ARCHIVED=$archived"; } >> "$GITHUB_ENV"
+          read -r id version name < <(python3 -c "import json,sys;m=json.load(open(sys.argv[1]));print(m['id'],m['version'],m['name'])" "plugins/$PLUGIN/plugin.json")
+          tag="$PLUGIN-v$version"
+          notes="plugins/$PLUGIN/release-notes/$version.md"
+          test -f "$notes" || { echo "Missing $notes" >&2; exit 1; }
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release $tag already exists" >&2; exit 1; fi
+          { echo "ID=$id"; echo "VERSION=$version"; echo "NAME=$name"; echo "TAG=$tag"; echo "NOTES=$notes"; echo "ARCHIVED=releases/$version/$id-$version.zip"; } >> "$GITHUB_ENV"
       - name: Use archived download
         if: hashFiles(env.ARCHIVED) != ''
         run: |
           set -euo pipefail
           mkdir -p out
           cp "$ARCHIVED" out/
-          (cd out && sha256sum "$ID-$VERSION.zip" > "$ID-$VERSION.zip.sha256")
           if [ -f "releases/$VERSION/SHA256SUMS" ]; then (cd out && grep -F "$ID-$VERSION.zip" "../releases/$VERSION/SHA256SUMS" | sha256sum -c -); fi
+          (cd out && sha256sum "$ID-$VERSION.zip" > "$ID-$VERSION.zip.sha256")
       - uses: dtolnay/rust-toolchain@stable
         if: hashFiles(env.ARCHIVED) == ''
         with:
@@ -57,6 +55,10 @@ jobs:
           bash scripts/check.sh
           bash build.sh
           mkdir -p ../../out
-          cp dist/*.zip dist/*.sha256 ../../out/
-      - name: Attach to the release
-        run: gh release upload "$TAG" out/* --clobber
+          cp "dist/$ID-$VERSION.zip" "dist/$ID-$VERSION.zip.sha256" ../../out/
+      - name: Publish release
+        run: |
+          set -euo pipefail
+          latest=false
+          [ "$PLUGIN" = stl2sketch ] && latest=true
+          gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file "$NOTES" --latest=$latest
