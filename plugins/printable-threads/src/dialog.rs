@@ -1,17 +1,20 @@
 //! Dialog hook (`dialog@0.1`): read-only field patches while the Printable thread dialog is open.
 //!
 //! The hook never edits the design. It reads the picked faces with `model.faces` and
-//! `inspect.classify_points`, shows what Auto sizing will use, greys out fields that do not apply
-//! to the picked sides and offers the user's remembered settings as defaults. Run still computes
-//! everything again from the same rules, so a missing or late hook reply never changes a result.
+//! `inspect.classify_points`, fills the size fields from them (Manual: editable suggestions,
+//! Auto: the values Run will use), greys out fields that do not apply to the picked sides and
+//! offers the user's remembered settings as defaults. Run still computes everything again from
+//! the same rules, so a missing or late hook reply never changes a result.
 
-use crate::coarse::{suggest_nominal_blank, user_calibrated_pla_horizontal, MetricSize};
+use crate::coarse::{
+    suggest_nominal_blank, user_calibrated_pla_horizontal, MetricSize, ISO_COARSE,
+};
 use crate::{Runner, Side};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
-/// Settings remembered between runs (user-storage key [`SETTINGS_KEY`]). Diameter, pitch and
-/// sizing mode are not remembered: they belong to the part, and Auto fills them from the picks.
+/// Settings remembered between runs (user-storage key [`SETTINGS_KEY`]). Diameter and sizing
+/// mode are not remembered: they follow the picked faces. Pitch is remembered per diameter.
 pub const REMEMBERED: &[&str] = &[
     "start",
     "external_start",
@@ -24,6 +27,9 @@ pub const REMEMBERED: &[&str] = &[
 /// Fields that only make sense in Manual sizing; Auto computes them at Run.
 pub const MANUAL_ONLY: &[&str] = &["clearance", "external_clearance"];
 pub const SETTINGS_KEY: &str = "last_settings";
+/// Inside the remembered settings: the last Manual pitch per nominal diameter, `{"60": "3"}`.
+pub const PITCHES: &str = "pitch_by_diameter";
+const MAX_PITCHES: usize = 64;
 const STARTS: &[&str] = &["Top", "Bottom", "Picked end"];
 const EXTERNAL_STARTS: &[&str] = &["Same as Start", "Top", "Bottom", "Picked end"];
 
@@ -50,27 +56,34 @@ pub enum AutoPreview {
     Refused(String),
 }
 
+fn text_ok(value: &Value) -> bool {
+    value.as_str().is_some_and(|s| {
+        !s.trim().is_empty() && s.len() <= 4096 && !s.chars().any(char::is_control)
+    })
+}
+
 /// Keep remembered values only if they still satisfy the current field schema.
 pub fn valid_remembered(key: &str, value: &Value) -> bool {
     match key {
         "start" => value.as_str().is_some_and(|s| STARTS.contains(&s)),
         "external_start" => value.as_str().is_some_and(|s| EXTERNAL_STARTS.contains(&s)),
         "lead_in" => value.is_boolean(),
-        "length" | "clearance" | "external_clearance" | "lead_depth" => {
-            value.as_str().is_some_and(|s| {
-                !s.trim().is_empty() && s.len() <= 4096 && !s.chars().any(char::is_control)
-            })
-        }
+        "length" | "clearance" | "external_clearance" | "lead_depth" => text_ok(value),
         _ => false,
     }
 }
 
-/// The remembered subset of a successful run's parameters. Clearances are only remembered from
-/// Manual runs, since Auto replaces them with computed values.
-pub fn settings_to_remember(params: &Value) -> Option<Value> {
+/// The remembered settings after a successful run: the remembered fields of `params`
+/// (clearances only from Manual runs, since Auto replaces them) and, from Manual runs, the
+/// pitch used for each nominal diameter in `sizes`, merged into the `previous` pitch table.
+pub fn settings_to_remember(
+    params: &Value,
+    sizes: &[MetricSize],
+    previous: Option<&Value>,
+) -> Option<Value> {
     let o = params.as_object()?;
     let manual = o.get("sizing").and_then(Value::as_str) != Some("Auto");
-    let kept: Map<String, Value> = REMEMBERED
+    let mut kept: Map<String, Value> = REMEMBERED
         .iter()
         .filter(|k| manual || !MANUAL_ONLY.contains(k))
         .filter_map(|k| {
@@ -79,75 +92,160 @@ pub fn settings_to_remember(params: &Value) -> Option<Value> {
                 .map(|v| ((*k).to_owned(), v.clone()))
         })
         .collect();
+    let mut pitches: Map<String, Value> = previous
+        .and_then(|p| p.get(PITCHES))
+        .and_then(Value::as_object)
+        .map(|m| {
+            m.iter()
+                .filter(|(_, v)| text_ok(v))
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect()
+        })
+        .unwrap_or_default();
+    let pitch_typed = o.get("pitch").is_some_and(|p| !crate::inputs::is_auto(p));
+    if manual && pitch_typed {
+        for size in sizes {
+            let key = short(size.diameter);
+            pitches.remove(&key);
+            if pitches.len() >= MAX_PITCHES {
+                if let Some(oldest) = pitches.keys().next().cloned() {
+                    pitches.remove(&oldest);
+                }
+            }
+            pitches.insert(key, json!(short(size.pitch)));
+        }
+    }
+    if !pitches.is_empty() {
+        kept.insert(PITCHES.into(), Value::Object(pitches));
+    }
     (!kept.is_empty()).then_some(Value::Object(kept))
+}
+
+/// The one diameter the picks share: the external cylinders' in a mixed group (as Run does).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Reference {
+    None,
+    Uniform {
+        diameter: f64,
+        mixed: bool,
+    },
+    /// Separate faces of different sizes.
+    Varied,
+    /// A mixed group whose external cylinders differ.
+    MixedConflict,
+}
+
+pub fn reference(picks: &[Pick]) -> Reference {
+    if picks.is_empty() {
+        return Reference::None;
+    }
+    let has = |s: Side| picks.iter().any(|p| p.side == s);
+    let mixed = has(Side::Internal) && has(Side::External);
+    let ds: Vec<f64> = picks
+        .iter()
+        .filter(|p| !mixed || p.side == Side::External)
+        .map(|p| p.diameter)
+        .collect();
+    let first = ds[0];
+    if ds
+        .iter()
+        .all(|d| (d - first).abs() <= 1e-6 * first.max(1.0))
+    {
+        Reference::Uniform {
+            diameter: first,
+            mixed,
+        }
+    } else if mixed {
+        Reference::MixedConflict
+    } else {
+        Reference::Varied
+    }
 }
 
 /// Mirror the Run-time Auto rules of `unified` and `plan` without touching the design.
 pub fn auto_preview(picks: &[Pick]) -> AutoPreview {
-    if picks.is_empty() {
-        return AutoPreview::Refused("Pick cylindrical faces first.".into());
-    }
-    let has = |s: Side| picks.iter().any(|p| p.side == s);
-    let mixed = has(Side::Internal) && has(Side::External);
-    let reference: Vec<f64> = if mixed {
-        picks
-            .iter()
-            .filter(|p| p.side == Side::External)
-            .map(|p| p.diameter)
-            .collect()
-    } else {
-        picks.iter().map(|p| p.diameter).collect()
-    };
-    let first = reference[0];
-    let same = reference
-        .iter()
-        .all(|d| (d - first).abs() <= 1e-6 * first.max(1.0));
-    if !same {
-        if mixed {
+    let (diameter, mixed) = match reference(picks) {
+        Reference::None => return AutoPreview::Refused("Pick cylindrical faces first.".into()),
+        Reference::Varied => return AutoPreview::PerFace,
+        Reference::MixedConflict => {
             return AutoPreview::Refused(
                 "Mixed Auto matching needs external cylinders of one diameter. Pick a matching group or use Manual.".into(),
-            );
+            )
         }
-        // Each face is sized on its own; refuse early when one of them has no catalogue size.
-        if let Some(d) = picks
-            .iter()
-            .map(|p| p.diameter)
-            .find(|d| suggest_nominal_blank(*d, None).is_err())
-        {
-            return AutoPreview::Refused(no_coarse(d));
-        }
-        return AutoPreview::PerFace;
-    }
-    let size = match suggest_nominal_blank(first, None) {
+        Reference::Uniform { diameter, mixed } => (diameter, mixed),
+    };
+    let size = match suggest_nominal_blank(diameter, None) {
         Ok(size) => size,
-        Err(_) => return AutoPreview::Refused(no_coarse(first)),
+        Err(_) => {
+            return AutoPreview::Refused("The picked cylinder has no usable diameter.".into())
+        }
     };
     // A mixed group keeps the exact external diameter, as Run does.
     let size = if mixed {
         MetricSize {
-            diameter: first,
+            diameter,
             pitch: size.pitch,
         }
     } else {
         size
     };
+    let internal = picks.iter().any(|p| p.side == Side::Internal);
     let calibration = user_calibrated_pla_horizontal(size);
     AutoPreview::Uniform {
         size,
-        internal_clearance: has(Side::Internal).then_some(calibration.radial_clearance_mm),
-        capped: has(Side::Internal) && calibration.capped_for_profile_depth,
+        internal_clearance: internal.then_some(calibration.radial_clearance_mm),
+        capped: internal && calibration.capped_for_profile_depth,
         mixed,
     }
 }
 
-fn no_coarse(d: f64) -> String {
-    format!(
-        "Ø{} mm is not an ISO coarse nominal size, so Auto cannot size it. Switch to Manual and enter diameter and pitch.",
-        short(d)
-    )
+fn in_catalogue(d: f64) -> bool {
+    ISO_COARSE
+        .iter()
+        .any(|(c, _)| (c - d).abs() <= 0.001_f64.max(d * 1e-6))
 }
 
-/// A compact number for hints and field values: at most four decimals, no trailing zeros.
+/// Where a Manual pitch suggestion comes from.
+#[derive(Clone, Debug, PartialEq)]
+pub enum PitchSource {
+    /// The user's last Manual pitch for this diameter.
+    Remembered,
+    /// The print-tested M60x3.
+    Reference,
+    /// The coarse rule, as Auto uses it.
+    Coarse,
+}
+
+/// The pitch Manual suggests for a diameter: the user's last one for that size, else 3 mm for
+/// 60 mm (the print-tested M60x3), else the coarse pitch Auto would use.
+pub fn preferred_pitch(diameter: f64, remembered: Option<&Value>) -> (String, PitchSource) {
+    if let Some(p) = remembered
+        .and_then(|r| r.get(PITCHES))
+        .and_then(|m| m.get(short(diameter)))
+        .filter(|v| text_ok(v))
+        .and_then(Value::as_str)
+    {
+        return (p.to_owned(), PitchSource::Remembered);
+    }
+    if (diameter - 60.0).abs() <= 1e-6 {
+        return ("3".into(), PitchSource::Reference);
+    }
+    let pitch = suggest_nominal_blank(diameter, None).map_or(1.0, |s| s.pitch);
+    (short(pitch), PitchSource::Coarse)
+}
+
+fn coarse_words(d: f64, pitch: f64) -> String {
+    if in_catalogue(d) {
+        format!("ISO coarse for M{} is {} mm", short(d), short(pitch))
+    } else {
+        format!(
+            "M{} is no ISO coarse size; the next smaller size's coarse pitch is {} mm",
+            short(d),
+            short(pitch)
+        )
+    }
+}
+
 pub fn short(x: f64) -> String {
     let s = format!("{x:.4}");
     let s = s.trim_end_matches('0').trim_end_matches('.');
@@ -167,8 +265,58 @@ fn vec3(v: &Value) -> Option<[f64; 3]> {
     Some(out)
 }
 
-/// Read the picked faces: exact cylinder radius from `model.faces`, and side from the surface
-/// normal at the pick (a hole wall's normal points into the hole, a boss wall's away from it).
+fn dot3(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a.iter().zip(b).map(|(a, b)| a * b).sum()
+}
+
+/// Internal or external, from two points just inside and just outside the exact cylinder,
+/// at the pick's angle and the face's mid-height: material beyond the radius means a hole.
+/// The pick itself can be a display-mesh point a little off the exact surface, so it is
+/// only used for its direction.
+fn side_of(
+    host: &mut impl Runner,
+    body: &str,
+    face: &Value,
+    pick: [f64; 3],
+    origin: [f64; 3],
+    axis: [f64; 3],
+    radius: f64,
+) -> Option<Side> {
+    let len = dot3(axis, axis).sqrt();
+    if len.is_nan() || len <= 1e-12 {
+        return None;
+    }
+    let axis = axis.map(|x| x / len);
+    let rel: [f64; 3] = std::array::from_fn(|i| pick[i] - origin[i]);
+    let along = dot3(rel, axis);
+    let radial: [f64; 3] = std::array::from_fn(|i| rel[i] - along * axis[i]);
+    let rl = dot3(radial, radial).sqrt();
+    if rl.is_nan() || rl <= 1e-9 {
+        return None;
+    }
+    let radial = radial.map(|x| x / rl);
+    let mid = vec3(&face["centroid"])
+        .map(|c| dot3(std::array::from_fn(|i| c[i] - origin[i]), axis))
+        .unwrap_or(along);
+    let delta = (0.02 * radius).clamp(1e-3, 0.05);
+    let at =
+        |r: f64| -> [f64; 3] { std::array::from_fn(|i| origin[i] + mid * axis[i] + r * radial[i]) };
+    let reply = host
+        .run(
+            "inspect.classify_points",
+            json!({"body": body, "points": [at(radius - delta), at(radius + delta)]}),
+        )
+        .ok()?;
+    let class = |i: usize| reply["results"][i]["class"].as_str().unwrap_or("");
+    match (class(0), class(1)) {
+        ("outside", "inside") => Some(Side::Internal),
+        ("inside", "outside") => Some(Side::External),
+        _ => None,
+    }
+}
+
+/// Read the picked faces: exact cylinder radius from `model.faces`, and side from where the
+/// material lies next to the exact cylinder.
 pub fn read_picks(host: &mut impl Runner, faces: &Value) -> Result<Vec<Pick>, String> {
     let items = match faces.as_array() {
         Some(items) if !items.is_empty() => items,
@@ -215,31 +363,11 @@ pub fn read_picks(host: &mut impl Runner, faces: &Value) -> Result<Vec<Pick>, St
         ) else {
             return Err("Every picked face must be cylindrical.".into());
         };
-        let mut args = json!({"body": body, "points": [point]});
-        if let Some(name) = face["name"].as_str().filter(|n| !n.is_empty()) {
-            args["face"] = json!(name);
-        }
-        let classified = host
-            .run("inspect.classify_points", args)
-            .map_err(|e| e.reason)?;
-        let normal = vec3(&classified["results"][0]["normal"])
+        let side = side_of(host, body, face, point, origin, axis, radius)
             .ok_or("SolidCraft could not tell which side of a picked face is material.")?;
-        let rel: [f64; 3] = std::array::from_fn(|i| point[i] - origin[i]);
-        let along: f64 = rel.iter().zip(axis).map(|(a, b)| a * b).sum();
-        let radial: [f64; 3] = std::array::from_fn(|i| rel[i] - along * axis[i]);
-        let outward: f64 = radial.iter().zip(normal).map(|(a, b)| a * b).sum();
-        if outward.abs() < 1e-9 {
-            return Err(
-                "SolidCraft could not tell which side of a picked face is material.".into(),
-            );
-        }
         picks.push(Pick {
             diameter: 2.0 * radius,
-            side: if outward < 0.0 {
-                Side::Internal
-            } else {
-                Side::External
-            },
+            side,
         });
     }
     Ok(picks)
@@ -310,19 +438,20 @@ pub fn patches(
             return Value::Object(out);
         }
     };
+    let internal = picks.iter().any(|p| p.side == Side::Internal);
+    let external = picks.iter().any(|p| p.side == Side::External);
     if !picks.is_empty() {
         set(
             "faces",
             json!({ "hint": format!("Picked: {}.", describe(&picks)) }),
         );
-        let has = |s: Side| picks.iter().any(|p| p.side == s);
-        if !has(Side::Internal) {
+        if !internal {
             set(
                 "clearance",
                 json!({"enabled": false, "hint": "No internal cylinder picked."}),
             );
         }
-        if !has(Side::External) {
+        if !external {
             set(
                 "external_clearance",
                 json!({"enabled": false, "hint": "No external cylinder picked."}),
@@ -331,9 +460,8 @@ pub fn patches(
         }
     }
 
-    let preview = auto_preview(&picks);
     if auto {
-        match &preview {
+        match auto_preview(&picks) {
             AutoPreview::Uniform {
                 size,
                 internal_clearance,
@@ -344,7 +472,7 @@ pub fn patches(
                 let p = short(size.pitch);
                 set(
                     "diameter",
-                    json!({"value": d, "hint": if *mixed {
+                    json!({"value": d, "hint": if mixed {
                         format!("Auto: shared M{d} from the external cylinder.")
                     } else {
                         format!("Auto: M{d} from the picked cylinder.")
@@ -352,12 +480,12 @@ pub fn patches(
                 );
                 set(
                     "pitch",
-                    json!({"value": p, "hint": "Auto: ISO coarse pitch. For a fine pitch such as M60x3, use Manual."}),
+                    json!({"value": p, "hint": format!("Auto: {}. For a fine pitch such as M60x3, use Manual.", coarse_words(size.diameter, size.pitch))}),
                 );
                 if let Some(c) = internal_clearance {
                     set(
                         "clearance",
-                        json!({"value": short(*c), "hint": if *capped {
+                        json!({"value": short(c), "hint": if capped {
                             "Auto: 0.35 mm preset, capped at half the profile depth for this pitch."
                         } else if (size.diameter - 60.0).abs() < 1e-9 && (size.pitch - 3.0).abs() < 1e-9 {
                             "Auto: your print-tested 0.35 mm (M60x3, PLA)."
@@ -366,7 +494,7 @@ pub fn patches(
                         }}),
                     );
                 }
-                if picks.iter().any(|p| p.side == Side::External) {
+                if external {
                     set("external_clearance", json!({ "value": "0" }));
                 }
             }
@@ -383,17 +511,76 @@ pub fn patches(
                 for key in ["diameter", "pitch", "clearance"] {
                     set(key, json!({ "value": "auto" }));
                 }
-                set("diameter", json!({ "hint": reason }));
+                if !picks.is_empty() {
+                    set("diameter", json!({ "hint": reason }));
+                }
             }
         }
-    } else if let AutoPreview::Uniform { size, mixed, .. } = &preview {
-        // Manual keeps the user's numbers; show what Auto would pick, for orientation only.
-        if !mixed {
+        return Value::Object(out);
+    }
+
+    // Manual: the picks set up the fields as editable suggestions; a field the user typed in keeps
+    // its value. The diameter follows the face, so a 67 mm shaft is never asked to be M60.
+    match reference(&picks) {
+        Reference::Uniform { diameter, mixed } => {
+            let d = short(diameter);
             set(
-                "pitch",
-                json!({"hint": format!("ISO coarse for M{} is {} mm (what Auto would use).", short(size.diameter), short(size.pitch))}),
+                "diameter",
+                json!({"default": d, "hint": if mixed {
+                    format!("From the external cylinder (Ø{d} mm), shared by all picks.")
+                } else {
+                    format!("From the picked cylinder (Ø{d} mm).")
+                }}),
+            );
+            let coarse = suggest_nominal_blank(diameter, None).map_or(1.0, |s| s.pitch);
+            let (pitch, source) = preferred_pitch(diameter, remembered);
+            let hint = match source {
+                PitchSource::Remembered => format!(
+                    "Your last pitch for M{d}. {}.",
+                    coarse_words(diameter, coarse)
+                ),
+                PitchSource::Reference => {
+                    "Your print-tested M60x3. ISO coarse for M60 is 5.5 mm.".to_owned()
+                }
+                PitchSource::Coarse => format!("{}.", coarse_words(diameter, coarse)),
+            };
+            set("pitch", json!({"default": pitch, "hint": hint}));
+            if internal {
+                // Keep the internal clearance inside half the profile depth of this pitch.
+                let p = pitch
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|p| p.is_finite() && *p > 0.0);
+                let wanted = remembered
+                    .and_then(|r| r.get("clearance"))
+                    .filter(|v| valid_remembered("clearance", v))
+                    .and_then(Value::as_str)
+                    .unwrap_or("0.35");
+                if let (Some(p), Ok(c)) = (p, wanted.trim().parse::<f64>()) {
+                    let cap = 5.0 * 3.0_f64.sqrt() / 32.0 * p;
+                    if c > cap {
+                        set(
+                            "clearance",
+                            json!({"default": short(cap), "hint": format!("Capped at half the profile depth of a {} mm pitch.", short(p))}),
+                        );
+                    }
+                }
+            }
+        }
+        Reference::Varied => {
+            set(
+                "diameter",
+                json!({"default": "auto", "hint": "The picked cylinders differ, so each gets its own size at Run."}),
+            );
+            set("pitch", json!({ "default": "auto" }));
+        }
+        Reference::MixedConflict => {
+            set(
+                "diameter",
+                json!({"hint": "The picked external cylinders differ: enter the nominal size they share."}),
             );
         }
+        Reference::None => {}
     }
     Value::Object(out)
 }
@@ -418,7 +605,7 @@ mod tests {
     }
 
     #[test]
-    fn auto_preview_matches_run_rules() {
+    fn auto_preview_sizes_every_diameter() {
         assert_eq!(
             auto_preview(&[pick(20.0, Side::External)]),
             AutoPreview::Uniform {
@@ -443,14 +630,23 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
+        // Sizes outside the ISO table keep their diameter and take the coarse rule.
+        for (d, p) in [(35.0, 3.5), (67.0, 6.0)] {
+            match auto_preview(&[pick(d, Side::External)]) {
+                AutoPreview::Uniform { size, .. } => assert_eq!(
+                    size,
+                    MetricSize {
+                        diameter: d,
+                        pitch: p
+                    }
+                ),
+                other => panic!("{other:?}"),
+            }
+        }
         assert_eq!(
             auto_preview(&[pick(20.0, Side::External), pick(10.0, Side::External)]),
             AutoPreview::PerFace
         );
-        assert!(matches!(
-            auto_preview(&[pick(23.4, Side::External)]),
-            AutoPreview::Refused(_)
-        ));
         assert!(matches!(
             auto_preview(&[
                 pick(20.0, Side::External),
@@ -459,7 +655,6 @@ mod tests {
             ]),
             AutoPreview::Refused(_)
         ));
-        // Small pitch: clearance capped at half the profile depth.
         match auto_preview(&[pick(3.0, Side::Internal)]) {
             AutoPreview::Uniform {
                 internal_clearance: Some(c),
@@ -474,14 +669,68 @@ mod tests {
     }
 
     #[test]
-    fn manual_keeps_reference_values_and_only_hints() {
-        let values = json!({"sizing": "Manual", "diameter": "60", "pitch": "3"});
-        let reply = patches(&values, Ok(vec![pick(60.0, Side::Internal)]), None);
+    fn manual_follows_the_picked_face() {
+        let values = json!({"sizing": "Manual"});
+        let reply = patches(&values, Ok(vec![pick(67.0, Side::External)]), None);
+        assert_eq!(reply["diameter"]["default"], "67");
+        assert_eq!(reply["pitch"]["default"], "6");
         assert!(reply["diameter"].get("value").is_none());
-        assert!(reply["pitch"].get("value").is_none());
-        assert!(reply["pitch"]["hint"].as_str().unwrap().contains("5.5"));
-        assert_eq!(reply["external_clearance"]["enabled"], false);
-        assert!(reply["clearance"].get("enabled").is_none());
+        assert_eq!(reply["clearance"]["enabled"], false);
+        // 60 mm keeps the print-tested M60x3.
+        let m60 = patches(&values, Ok(vec![pick(60.0, Side::Internal)]), None);
+        assert_eq!(m60["diameter"]["default"], "60");
+        assert_eq!(m60["pitch"]["default"], "3");
+        assert!(m60["pitch"]["hint"].as_str().unwrap().contains("5.5"));
+        assert_eq!(m60["external_clearance"]["enabled"], false);
+        assert!(m60["clearance"].get("default").is_none());
+        // Mixed group: the external diameter is the shared nominal.
+        let mixed = patches(
+            &values,
+            Ok(vec![pick(57.0, Side::Internal), pick(35.0, Side::External)]),
+            None,
+        );
+        assert_eq!(mixed["diameter"]["default"], "35");
+        assert_eq!(mixed["pitch"]["default"], "3.5");
+        // Different separate sizes: each sized at Run.
+        let varied = patches(
+            &values,
+            Ok(vec![pick(10.0, Side::External), pick(20.0, Side::External)]),
+            None,
+        );
+        assert_eq!(varied["diameter"]["default"], "auto");
+        assert_eq!(varied["pitch"]["default"], "auto");
+    }
+
+    #[test]
+    fn manual_caps_clearance_for_small_pitches() {
+        let reply = patches(
+            &json!({"sizing": "Manual"}),
+            Ok(vec![pick(4.0, Side::Internal)]),
+            None,
+        );
+        assert_eq!(reply["pitch"]["default"], "0.7");
+        let c: f64 = reply["clearance"]["default"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(c < 0.35 && c > 0.18);
+    }
+
+    #[test]
+    fn remembered_pitch_per_diameter_wins_in_manual() {
+        let saved = json!({PITCHES: {"35": "1.5", "60": "2"}});
+        let reply = patches(
+            &json!({"sizing": "Manual"}),
+            Ok(vec![pick(35.0, Side::External)]),
+            Some(&saved),
+        );
+        assert_eq!(reply["pitch"]["default"], "1.5");
+        assert_eq!(preferred_pitch(60.0, Some(&saved)).0, "2");
+        assert_eq!(
+            preferred_pitch(60.0, None),
+            ("3".to_owned(), PitchSource::Reference)
+        );
     }
 
     #[test]
@@ -496,12 +745,9 @@ mod tests {
         assert_eq!(reply["pitch"]["value"], "2.5");
         assert_eq!(reply["clearance"]["value"], "0.35");
         assert_eq!(reply["external_clearance"]["value"], "0");
-        let refused = patches(&values, Ok(vec![pick(23.4, Side::External)]), None);
-        assert_eq!(refused["diameter"]["value"], "auto");
-        assert!(refused["diameter"]["hint"]
-            .as_str()
-            .unwrap()
-            .contains("Manual"));
+        let odd = patches(&values, Ok(vec![pick(35.0, Side::Internal)]), None);
+        assert_eq!(odd["diameter"]["value"], "35");
+        assert_eq!(odd["pitch"]["value"], "3.5");
     }
 
     #[test]
@@ -513,21 +759,32 @@ mod tests {
         assert_eq!(reply["lead_in"]["default"], true);
         assert!(reply.get("external_start").is_none());
         assert!(reply.get("length").is_none());
-        // Auto computes clearances; remembered ones are not offered there.
         let auto = patches(&json!({"sizing": "Auto"}), Ok(vec![]), Some(&saved));
         assert!(auto["clearance"].get("default").is_none());
     }
 
     #[test]
-    fn only_manual_runs_remember_clearances() {
+    fn manual_runs_remember_clearances_and_pitch_per_diameter() {
+        let m35 = MetricSize {
+            diameter: 35.0,
+            pitch: 1.5,
+        };
         let manual = settings_to_remember(
-            &json!({"sizing": "Manual", "start": "Top", "clearance": "0.35", "diameter": "60"}),
+            &json!({"sizing": "Manual", "start": "Top", "clearance": "0.35", "diameter": "35", "pitch": "1.5"}),
+            &[m35],
+            Some(&json!({PITCHES: {"60": "3"}})),
         )
         .unwrap();
-        assert_eq!(manual, json!({"start": "Top", "clearance": "0.35"}));
-        let auto =
-            settings_to_remember(&json!({"sizing": "Auto", "start": "Top", "clearance": "0.2706"}))
-                .unwrap();
+        assert_eq!(
+            manual,
+            json!({"start": "Top", "clearance": "0.35", PITCHES: {"35": "1.5", "60": "3"}})
+        );
+        let auto = settings_to_remember(
+            &json!({"sizing": "Auto", "start": "Top", "clearance": "0.2706", "pitch": "2.5"}),
+            &[m35],
+            None,
+        )
+        .unwrap();
         assert_eq!(auto, json!({"start": "Top"}));
     }
 

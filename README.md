@@ -92,14 +92,16 @@ remains an additional download source for older versions; Git pushes do not chan
 1. Open **Printable thread**. Faces selected beforehand are taken over; otherwise click
    cylindrical faces into the **Cylindrical faces** field (up to 32; holes and shafts can be mixed).
    The hint under the field says which picks are internal and which external.
-2. **Sizing mode Manual** keeps your numbers (default M60×3, length 20, internal clearance 0.35).
-   **Auto** fills nominal diameter, ISO coarse pitch and clearance from the picked faces right in
-   the open dialog, and computes them again at Run.
+2. The dialog sets itself up from the pick, for any diameter. **Manual** fills nominal diameter
+   from the face and a matching pitch (your last pitch for that size; 3 mm for 60 mm; otherwise a
+   coarse pitch, e.g. M35×3.5, M67×6) as editable suggestions. **Auto** shows the values Run will
+   use in greyed-out fields.
 3. Choose the start end (**Top** by default; **External start override** can set another end for
    external threads), optionally the 45° lead-in, then **Create threads**.
 
 All threads of one run form a single Undo step; an error rolls back the whole run. The dialog
-remembers start, length, clearances and lead-in for next time (per user, not in the design).
+remembers start, length, clearances, lead-in and your pitch per diameter (per user, not in the
+design).
 
 Tested FDM starting point: **M60×3**, internal **0.35 mm radial**, external 0.
 For M60, Auto picks the coarse pitch 5.5 mm; for M60×3 choose Manual/Pitch 3 explicitly.

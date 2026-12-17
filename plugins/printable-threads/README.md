@@ -30,7 +30,8 @@ the design; Run computes everything again with the same rules.
 |---|---|
 | Sizing mode: Manual | Use the fields below. Each scalar field can also contain `auto`. |
 | Cylindrical faces | 1–32 picked faces: holes, shafts or both. |
-| Sizing mode: Auto | Fill nominal diameter, ISO coarse pitch and clearance from the picks in the open dialog (greyed out), and compute them again at Run. Thread length remains as entered. |
+| Sizing mode: Manual | The picks fill diameter, pitch and clearance as editable suggestions (see below). |
+| Sizing mode: Auto | Fill nominal diameter, coarse pitch and clearance from the picks in the open dialog (greyed out), and compute them again at Run. Thread length remains as entered. |
 | Start end | `Top`, `Bottom`, or `Picked end`; default `Top`. |
 | Nominal diameter / Pitch | Number in mm, SolidCraft length expression, or `auto`. Defaults `60` / `3`. |
 | Thread length | Number, persistent length expression, or `auto` for the complete selected cylinder; default `20`. |
@@ -76,16 +77,28 @@ need calibration. Manual or combined mating clearances that remove all radial
 engagement are refused. Unsuitable internal bore diameters are prepared to the
 effective minor cylinder before threading, affecting the entire selected face.
 
-## Auto in the open dialog
+## Any diameter, set up from the pick
 
-SolidCraft 0.42 had no way for a plugin to change an open dialog, so 0.3.0 could
-only compute Auto at Run. SolidCraft 0.67's dialog hook lifts that limit: in Auto
-mode the dialog shows the actual values (for example `20`, `2.5`, `0.35` for a
-20 mm shaft and hole) as soon as faces are picked. When the picks differ in size,
-the fields say `auto` and each cylinder is sized on its own at Run. A size that is
-no ISO coarse nominal (say 23.4 mm) is flagged in the dialog before Run: use Manual.
-In Manual mode the fields keep your numbers; the pitch hint only shows what Auto
-would use. Auto values remain suggestions from a smooth cylinder, as described above.
+Every diameter works. Catalogue sizes take their ISO coarse pitch (M20 → 2.5 mm).
+Any other size keeps its measured diameter and takes the coarse pitch of the next
+smaller catalogue size (Ø35 → M35x3.5, Ø67 → M67x6); below M1 the pitch is
+0.25 mm, above 64 mm 6 mm and from 150 mm 8 mm. This is a rule for printable
+proportions, not a claim that the size is standardised.
+
+As soon as faces are picked, the dialog sets itself up (SolidCraft 0.67's dialog
+hook; 0.42 had none, so 0.3.0 only computed Auto at Run):
+
+- **Manual** fills the fields as editable suggestions: nominal diameter from the
+  picked cylinder (in a mixed group from the external one), pitch = your last
+  Manual pitch for that diameter, else 3 mm for 60 mm (the print-tested M60x3),
+  else the coarse pitch above. For small pitches the internal clearance is capped
+  at half the profile depth. A field you typed in keeps your value.
+- **Auto** shows the values Run will use in greyed-out fields (for example `20`,
+  `2.5`, `0.35` for a 20 mm shaft and hole).
+- When separate picks differ in size, diameter and pitch say `auto` and each
+  cylinder is sized on its own at Run.
+
+Auto values remain suggestions from a smooth cylinder, as described above.
 
 ## Remembered settings
 
@@ -95,7 +108,8 @@ lead-in and lead-in depth, and in Manual mode both clearances, with
 They are kept per user in SolidCraft's settings folder, never in a design, and
 writing them adds no Undo step. Scripts and agent calls that leave one of these
 inputs out get the remembered value too; inputs they supply are used as given.
-Diameter, pitch and sizing mode are not remembered.
+Manual runs also remember the pitch per nominal diameter (up to 64 sizes), which
+the next pick of that size suggests. Diameter and sizing mode are not remembered.
 
 ## Parameters and native results
 

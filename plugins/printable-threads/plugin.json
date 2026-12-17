@@ -54,7 +54,7 @@
                 "Auto"
               ],
               "default": "Manual",
-              "description": "Manual uses the fields below (individual fields can also say auto). Auto fills nominal diameter, ISO coarse pitch and clearance from the picked faces and computes them again at Run; Thread length stays as entered.",
+              "description": "Manual: picking faces fills diameter, pitch and clearance as editable suggestions. Auto: computes them from the picked faces (shown greyed out) and again at Run. Thread length stays as entered.",
               "x-solidcraft-section": "Size"
             },
             "diameter": {
@@ -63,7 +63,7 @@
               "default": "60",
               "minLength": 1,
               "maxLength": 4096,
-              "description": "Millimetres, length expression, or auto. Mixed auto selection uses the external cylinder diameter as common nominal size.",
+              "description": "Millimetres, length expression, or auto. Filled from the picked face; a mixed selection uses the external cylinder diameter.",
               "x-solidcraft-enabled-when": {
                 "field": "sizing",
                 "eq": "Manual"
@@ -75,7 +75,7 @@
               "default": "3",
               "minLength": 1,
               "maxLength": 4096,
-              "description": "Millimetres, expression, or auto ISO coarse pitch. M60 coarse is5.5; for M60x3 keep3.",
+              "description": "Millimetres, expression, or auto. Suggested from your last pitch for this diameter, else 3 for 60 mm (M60x3), else a coarse pitch (ISO 261, or the next smaller size's for other diameters).",
               "x-solidcraft-enabled-when": {
                 "field": "sizing",
                 "eq": "Manual"

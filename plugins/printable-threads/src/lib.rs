@@ -302,11 +302,12 @@ fn plan(host: &mut impl Runner, face: Face, raw: &Raw, side: Side) -> Result<Pla
     };
     positive(&diameter, "diameter", false)?;
     let pitch = if is_auto(&raw.pitch) {
-        let size=suggest_nominal_blank(diameter.value_mm,None).map_err(|_|invalid("pitch",format!("No coarse pitch in the supported metric catalogue for diameter {} mm. Enter the intended pitch explicitly.",diameter.value_mm)))?;
+        let size = suggest_nominal_blank(diameter.value_mm, None)
+            .map_err(|_| invalid("pitch", "Diameter must be a finite positive length."))?;
         if is_auto(&raw.diameter) {
             diameter = literal(size.diameter, "diameter")?;
         }
-        notes.push("Pitch auto proposes ISO coarse pitch; a smooth cylinder cannot reveal fine-thread pitch.".into());
+        notes.push("Pitch auto proposes a coarse pitch (ISO 261 for catalogue sizes, the next smaller size's pitch otherwise); a smooth cylinder cannot reveal fine-thread pitch.".into());
         literal(size.pitch, "pitch")?
     } else {
         resolve(host, &raw.pitch, "pitch")?
@@ -638,12 +639,20 @@ fn unified(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
             ));
         }
     }
+    let sizes: Vec<MetricSize> = plans
+        .iter()
+        .map(|(p, _)| MetricSize {
+            diameter: p.diameter.value_mm,
+            pitch: p.pitch.value_mm,
+        })
+        .collect();
     let mut outputs = Vec::new();
     for (target, side) in plans {
         outputs.push(make_thread(host, target, side)?);
     }
     host.run("select.clear", json!({}))?;
-    if let Some(settings) = dialog::settings_to_remember(value) {
+    let previous = host.recall();
+    if let Some(settings) = dialog::settings_to_remember(value, &sizes, previous.as_ref()) {
         host.remember(&settings);
     }
     Ok(

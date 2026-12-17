@@ -59,7 +59,7 @@ read `plugin.json` for authoritative defaults and field order.
   Picked end uses the selected point. External start override allows female Top and
   male Bottom on the same part.
 - Auto computes at Run. Since 0.4.0 the dialog hook also writes the Auto values into the open
-  (greyed-out) fields; Run still recomputes them. For M60, ISO coarse pitch
+  (greyed-out) fields, and Manual gets face-based editable defaults; Run still recomputes. For M60, ISO coarse pitch
   is **5.5 mm**, not3. Preserve Manual/Pitch3 for the user's M60×3 case.
 - A smooth cylinder cannot reveal an intended fine pitch. A tap-drill hole does not
   uniquely identify its intended nominal thread. Describe auto values as suggestions.
@@ -214,6 +214,12 @@ user supplies it.
   native M60x3 `clearance: 0.35` to the last digit of volume. The plugin still uses its own
   effective designation and cone lead-in (unchanged, print-verified geometry); switching to the
   native options is possible future work and needs its own verification.
+- Nikki asked (2026-12-17) for every diameter to work and for the dialog to set itself up from
+  the pick: `coarse_pitch_for` gives non-catalogue sizes the next smaller size's coarse pitch
+  (>64: 6, >=150: 8); Manual hook defaults = face diameter + remembered pitch per diameter
+  (`pitch_by_diameter`), 60 mm seeded with 3. Hook side detection classifies points 2% of r
+  (0.001..0.05 mm) inside/outside the exact cylinder at mid-height, because GUI picks can lie
+  off the exact surface ("could not tell which side" in 0.4.0's first build).
 - Faces come from the `faces` selection field (`select.set` then the old `selection.get` path).
   The hook tells sides with `inspect.classify_points` (normal vs. radial), read-only; Run still
   uses the native thread probe. Remembered settings: user-storage key `last_settings`.

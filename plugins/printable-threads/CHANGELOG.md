@@ -9,10 +9,15 @@
   capabilities `commands@0.2`, `dialog@0.1` and `user-storage@0.1`.
 - Faces are picked in the dialog's own **Cylindrical faces** field; a selection made before
   opening the dialog is taken over.
-- Dialog hook: Auto fills diameter, ISO coarse pitch and clearance into the open dialog; hints show
-  which picks are internal and external, and fields that do not apply are greyed out. Sizes Auto
-  cannot handle are flagged before Run.
-- The dialog remembers start, length, lead-in and (from Manual runs) clearances per user.
+- Any diameter: sizes outside the ISO coarse table keep their measured diameter and take the coarse
+  pitch of the next smaller catalogue size (Ø35 → M35x3.5, Ø67 → M67x6) instead of being refused.
+- Dialog hook: picking a face sets the dialog up. Manual fills diameter from the face and pitch
+  from your last pitch for that size (60 mm: 3 mm, else the coarse pitch) as editable suggestions;
+  Auto shows the values Run will use. Hints show which picks are internal and external, and fields
+  that do not apply are greyed out. Side detection works with display-mesh picks slightly off
+  the exact surface.
+- The dialog remembers start, length, lead-in, (from Manual runs) clearances and the pitch per
+  diameter, per user.
 - Thread features are named by their result again (`Printable internal M60x3 +0.35 radial`): the
   0.67 `timeline.redefine` keeps the name a feature was created with.
 - Declared field order, sections, a **Create threads** button, and disabled fields where they do

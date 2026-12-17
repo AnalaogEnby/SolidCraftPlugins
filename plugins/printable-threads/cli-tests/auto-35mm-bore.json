@@ -1,0 +1,42 @@
+{
+  "entry": "thread",
+  "design": "odd-sizes.sc",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Ring",
+        "index": 3,
+        "point": [
+          117.5,
+          0,
+          7.5
+        ]
+      }
+    ],
+    "sizing": "Auto",
+    "start": "Top",
+    "length": "10",
+    "lead_in": false
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 1,
+        "threads": [
+          {
+            "kind": "internal",
+            "nominal_diameter_mm": 35,
+            "pitch_mm": 3.5,
+            "radial_clearance_mm": 0.35,
+            "effective_designation": "M35.7x3.5",
+            "actual_length_mm": 10
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}
