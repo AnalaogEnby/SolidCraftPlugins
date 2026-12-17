@@ -1,7 +1,7 @@
 # STL2SKETCH for SolidCraft
 
 Turns a flat side of an imported STL (mesh body) into a sketch on that side, so you can model
-onto the STL: extrude, cut, draw further geometry. German guide: [ANLEITUNG-DE.md](ANLEITUNG-DE.md).
+onto the STL: extrude, cut, draw further geometry. User guide: [GUIDE.md](GUIDE.md).
 
 - Entry: **STL to sketch** (`solidcraft-stl2sketch.sketch-from-face`), Model tab › Plugins.
 - Requires SolidCraft **0.67.0** or later (selection fields, `sketch.fit_curves_to_section`,

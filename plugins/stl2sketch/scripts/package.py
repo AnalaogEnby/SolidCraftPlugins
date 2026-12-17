@@ -9,7 +9,7 @@ out = ROOT / 'dist' / manifest['id']
 if out.exists(): shutil.rmtree(out)
 out.mkdir(parents=True)
 (out / 'plugin.wasm').write_bytes(wasm_bytes)
-DOCS = ['README.md', 'ANLEITUNG-DE.md', 'CHANGELOG.md', 'LICENSE', 'LICENSE-SOLIDCRAFT-MIT', 'LICENSE-SOLIDCRAFT-APACHE', 'THIRD-PARTY-NOTICES.md']
+DOCS = ['README.md', 'GUIDE.md', 'CHANGELOG.md', 'LICENSE', 'LICENSE-SOLIDCRAFT-MIT', 'LICENSE-SOLIDCRAFT-APACHE', 'THIRD-PARTY-NOTICES.md']
 for f in ['plugin.json', 'THIRD-PARTY-LICENSES.txt'] + DOCS:
     shutil.copyfile(ROOT / f, out / f)
 source = out / 'source'; source.mkdir()

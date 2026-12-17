@@ -51,7 +51,7 @@ so extruding in the positive direction builds onto the STL. A single Undo revert
 - A click too close to an edge or on a curved area stops with a message and changes nothing.
 - For coarse scan meshes a larger section depth (e.g. 0.2 mm) can help.
 
-More: [German guide](plugins/stl2sketch/ANLEITUNG-DE.md) ·
+More: [guide](plugins/stl2sketch/GUIDE.md) ·
 [technical README](plugins/stl2sketch/README.md) ·
 [changelog](plugins/stl2sketch/CHANGELOG.md)
 
@@ -100,8 +100,8 @@ All threads of one run form a single Undo step; an error rolls back the whole ru
 Tested FDM starting point: **M60×3**, internal **0.35 mm radial**, external 0.
 For M60, Auto picks the coarse pitch 5.5 mm; for M60×3 choose Manual/Pitch 3 explicitly.
 
-More: [German guide](plugins/printable-threads/ANLEITUNG-DE.md) ·
-[German test report](plugins/printable-threads/PRUEFBERICHT-DE.md) ·
+More: [detailed guide](plugins/printable-threads/GUIDE.md) ·
+[test report](plugins/printable-threads/TEST-REPORT.md) ·
 [changelog](plugins/printable-threads/CHANGELOG.md)
 
 ### Build and check
