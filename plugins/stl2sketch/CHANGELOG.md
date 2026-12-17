@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 – 2026-12-17
+
+- Guest time limit lowered to 30 s, SolidCraft's default ceiling: 0.1.0 asked for 60 s and the
+  dialog refused to run or preview without raising Preferences › Plugins › Max plugin guest time.
+
 ## 0.1.0 – 2026-12-17
 
 - First version: one entry **STL to sketch** (`sketch-from-face`) for SolidCraft 0.67.

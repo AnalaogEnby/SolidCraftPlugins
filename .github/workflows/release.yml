@@ -1,0 +1,62 @@
+name: Release
+# Publishing a GitHub release whose tag is `<plugin>-v<version>` (for example
+# `stl2sketch-v0.1.1` or `printable-threads-v0.3.0`) builds or picks that plugin's ZIP and
+# attaches it with its SHA-256 file. A version archived under releases/<version>/ is attached
+# byte for byte instead of a rebuild (Printable Threads 0.3.0 keeps its original download).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. stl2sketch-v0.1.1
+        required: true
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Resolve plugin and version
+        run: |
+          set -euo pipefail
+          plugin="${TAG%-v*}"; version="${TAG##*-v}"
+          test -d "plugins/$plugin" || { echo "No plugin folder plugins/$plugin for tag $TAG" >&2; exit 1; }
+          manifest_version=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['version'])" "plugins/$plugin/plugin.json")
+          id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "plugins/$plugin/plugin.json")
+          archived="releases/$version/$id-$version.zip"
+          if [ ! -f "$archived" ] && [ "$manifest_version" != "$version" ]; then
+            echo "Tag version $version does not match plugin.json version $manifest_version" >&2; exit 1
+          fi
+          { echo "PLUGIN=$plugin"; echo "VERSION=$version"; echo "ID=$id"; echo "ARCHIVED=$archived"; } >> "$GITHUB_ENV"
+      - name: Use archived download
+        if: hashFiles(env.ARCHIVED) != ''
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp "$ARCHIVED" out/
+          (cd out && sha256sum "$ID-$VERSION.zip" > "$ID-$VERSION.zip.sha256")
+          if [ -f "releases/$VERSION/SHA256SUMS" ]; then (cd out && grep -F "$ID-$VERSION.zip" "../releases/$VERSION/SHA256SUMS" | sha256sum -c -); fi
+      - uses: dtolnay/rust-toolchain@stable
+        if: hashFiles(env.ARCHIVED) == ''
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - name: Check and build
+        if: hashFiles(env.ARCHIVED) == ''
+        run: |
+          set -euo pipefail
+          cargo install --locked wasm-tools --version 1.263.0
+          cd "plugins/$PLUGIN"
+          bash scripts/check.sh
+          bash build.sh
+          mkdir -p ../../out
+          cp dist/*.zip dist/*.sha256 ../../out/
+      - name: Attach to the release
+        run: gh release upload "$TAG" out/* --clobber

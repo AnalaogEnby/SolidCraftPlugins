@@ -1,6 +1,6 @@
 [package]
 name = "solidcraft-stl2sketch"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Sketch from a flat side of an imported STL mesh body in SolidCraft"
 license = "MIT"

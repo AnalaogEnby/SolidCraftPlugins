@@ -4,7 +4,7 @@
 
 This repository is the development home of independent SolidCraft desktop command
 plugins. **Printable Threads** (imported release **0.3.0**, targeting **SolidCraft 0.42.0**)
-is described by most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.0, targeting
+is described by most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
 SolidCraft **0.67.0+**) has its own section near the end. The user explicitly excluded the
 separate Texture Displacement project: do not import its source, artifacts, converter or
 dependencies.

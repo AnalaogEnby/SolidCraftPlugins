@@ -1,7 +1,7 @@
 {
   "id": "solidcraft-stl2sketch",
   "name": "STL2SKETCH",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create a sketch from a flat side of an imported STL (mesh) body, lying on that side, to model onto the STL.",
   "min_host_version": "0.67.0",
   "capabilities": [
@@ -22,7 +22,7 @@
     "limits": {
       "fuel": 4000000000,
       "memory_mib": 128,
-      "deadline_ms": 60000
+      "deadline_ms": 30000
     },
     "entries": [
       {

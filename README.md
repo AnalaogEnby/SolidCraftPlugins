@@ -3,7 +3,7 @@
 Plugins für SolidCraft Desktop:
 
 - **Printable Threads 0.3.0** (SolidCraft 0.42.0), siehe unten.
-- **STL2SKETCH 0.1.0** (SolidCraft ab 0.67.0): aus einer ebenen Seite einer importierten STL
+- **STL2SKETCH 0.1.1** (SolidCraft ab 0.67.0): aus einer ebenen Seite einer importierten STL
   eine Skizze auf genau dieser Seite machen, um an die STL anzubauen.
   [Anleitung](plugins/stl2sketch/ANLEITUNG-DE.md) · [README](plugins/stl2sketch/README.md).
   Bauen: `cd plugins/stl2sketch && bash scripts/check.sh && bash build.sh`.

@@ -6,7 +6,7 @@ auf dieser Seite liegt. Daran kannst du weitermodellieren, zum Beispiel etwas an
 ## Installieren
 
 1. In SolidCraft (ab **0.67.0**) **File › Plugins…** öffnen und **Install plugin…** wählen.
-2. `solidcraft-stl2sketch-0.1.0.zip` auswählen und die Freigabe bestätigen.
+2. `solidcraft-stl2sketch-0.1.1.zip` auswählen und die Freigabe bestätigen.
 3. Im Model-Tab erscheint unter **Plugins** der Knopf **STL to sketch**.
 
 ## Benutzen
