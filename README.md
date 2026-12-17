@@ -152,6 +152,8 @@ release with the ZIP and a SHA-256 file. Release notes come from
 `plugins/<plugin>/release-notes/<version>.md`. The release title is "<name> <version>" from
 `plugin.json`, so new releases show up in the filtered links above automatically. A plugin's
 release notes should not mention the other plugin's name, or the release appears in both lists.
+To fix the notes of an already published release, edit the release-notes file, merge it and run
+the workflow with action **update-notes**; it only replaces the notes of that version's release.
 
 ### Layout
 

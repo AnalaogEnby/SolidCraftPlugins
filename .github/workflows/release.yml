@@ -4,6 +4,8 @@ name: Release
 # a GitHub release with the plugin's ZIP and SHA-256 file. Notes come from
 # plugins/<plugin>/release-notes/<version>.md. A version archived under releases/<version>/
 # (Printable Threads 0.3.0) is attached byte for byte instead of a rebuild.
+# Action "update-notes" only replaces the notes of the existing release of the current version
+# with plugins/<plugin>/release-notes/<version>.md; nothing is built or uploaded.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +14,12 @@ on:
         required: true
         type: choice
         options: [stl2sketch, printable-threads]
+      action:
+        description: publish a new release, or update the notes of the existing one
+        required: true
+        default: publish
+        type: choice
+        options: [publish, update-notes]
 permissions:
   contents: write
 concurrency:
@@ -21,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PLUGIN: ${{ inputs.plugin }}
+      ACTION: ${{ inputs.action }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +40,16 @@ jobs:
           tag="$PLUGIN-v$version"
           notes="plugins/$PLUGIN/release-notes/$version.md"
           test -f "$notes" || { echo "Missing $notes" >&2; exit 1; }
+          if [ "$ACTION" = update-notes ]; then
+            gh release edit "$tag" --notes-file "$notes"
+            echo "Updated notes of $tag"
+            echo "DONE=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release $tag already exists" >&2; exit 1; fi
           { echo "ID=$id"; echo "VERSION=$version"; echo "NAME=$name"; echo "TAG=$tag"; echo "NOTES=$notes"; echo "ARCHIVED=releases/$version/$id-$version.zip"; } >> "$GITHUB_ENV"
       - name: Use archived download
-        if: hashFiles(env.ARCHIVED) != ''
+        if: env.DONE != '1' && hashFiles(env.ARCHIVED) != ''
         run: |
           set -euo pipefail
           mkdir -p out
@@ -42,12 +57,12 @@ jobs:
           if [ -f "releases/$VERSION/SHA256SUMS" ]; then (cd out && grep -F "$ID-$VERSION.zip" "../releases/$VERSION/SHA256SUMS" | sha256sum -c -); fi
           (cd out && sha256sum "$ID-$VERSION.zip" > "$ID-$VERSION.zip.sha256")
       - uses: dtolnay/rust-toolchain@stable
-        if: hashFiles(env.ARCHIVED) == ''
+        if: env.DONE != '1' && hashFiles(env.ARCHIVED) == ''
         with:
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
       - name: Check and build
-        if: hashFiles(env.ARCHIVED) == ''
+        if: env.DONE != '1' && hashFiles(env.ARCHIVED) == ''
         run: |
           set -euo pipefail
           cargo install --locked wasm-tools --version 1.263.0
@@ -57,6 +72,7 @@ jobs:
           mkdir -p ../../out
           cp "dist/$ID-$VERSION.zip" "dist/$ID-$VERSION.zip.sha256" ../../out/
       - name: Publish release
+        if: env.DONE != '1'
         run: |
           set -euo pipefail
           latest=false
