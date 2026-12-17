@@ -2,11 +2,12 @@
 
 ## Scope and first actions
 
-This repository is the development home of **Printable Threads**, an independent
-SolidCraft desktop command plugin. The current imported release is **0.3.0**, targeting
-**SolidCraft 0.42.0**. Keep this repository limited to the thread plugin. The user
-explicitly excluded the separate Texture Displacement project: do not import its
-source, artifacts, converter or dependencies.
+This repository is the development home of independent SolidCraft desktop command
+plugins. **Printable Threads** (imported release **0.3.0**, targeting **SolidCraft 0.42.0**)
+is described by most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
+SolidCraft **0.67.0+**) has its own section near the end. The user explicitly excluded the
+separate Texture Displacement project: do not import its source, artifacts, converter or
+dependencies.
 
 Read this file, the repository README, `plugins/printable-threads/README.md`,
 `ANLEITUNG-DE.md`, `CHANGELOG.md` and `PRUEFBERICHT-DE.md` before modifying behavior.
@@ -193,6 +194,24 @@ CAD checks, GUI checks and actual physical print feedback. The original report r
 40 Rust tests,14 flow checks and6 targeted checks; not every historical scenario used
 the same intermediate binary. New behavior has no physical print validation unless the
 user supplies it.
+
+## STL2SKETCH (plugins/stl2sketch)
+
+Own crate `solidcraft-stl2sketch`, entry `sketch-from-face` (slot label "STL to sketch").
+Manifest uses `min_host_version` 0.67.0, a `x-solidcraft-selection` face field, `unit: "mm"`
+section depth. Entry names must be lowercase/digits/dashes; command entries may not carry an
+entry `label` (0.67 parser refuses it): put labels on slots. Feature names are unique per
+design, so the plugin picks `STL2SKETCH <body>`, then ` 2`, ` 3`; a taken typed name is refused
+before any change. Mesh bodies expose one face (index 0, `exact: false`): SolidCraft cannot
+sketch on them, `inspect.classify_points` refuses them and `model.mesh` stops at 16384
+triangles. The plugin therefore probes with three temporary sketches through the pick
+(generic normals), uses `sketch.fit_curves_to_section` to get the section line through the
+pick in each (two give the normal, the third checks flatness), tells material side by an
+even-odd test in the first section, then fits the section `inset` below the side and moves it
+with `sketch.replace` into a sketch exactly on the side (normal outward). Probes and the
+section sketch are deleted. Sections follow occurrence placement (world coordinates), checked
+on a moved, ungrounded component in 0.67. Validate manifests with upstream
+`craft_plugin::parse_manifest_for_version(.., "solidcraft", "0.67.0")`.
 
 ## Packaging, delivery and future work
 

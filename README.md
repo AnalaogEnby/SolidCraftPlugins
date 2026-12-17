@@ -1,6 +1,16 @@
-# SolidCorePlugins – Printable Threads
+# SolidCraftPlugins
 
-Dieses Repository enthält **Printable Threads 0.3.0 für SolidCraft 0.42.0 Desktop**:
+Plugins für SolidCraft Desktop:
+
+- **Printable Threads 0.3.0** (SolidCraft 0.42.0), siehe unten.
+- **STL2SKETCH 0.1.1** (SolidCraft ab 0.67.0): aus einer ebenen Seite einer importierten STL
+  eine Skizze auf genau dieser Seite machen, um an die STL anzubauen.
+  [Anleitung](plugins/stl2sketch/ANLEITUNG-DE.md) · [README](plugins/stl2sketch/README.md).
+  Bauen: `cd plugins/stl2sketch && bash scripts/check.sh && bash build.sh`.
+
+## Printable Threads
+
+Printable Threads 0.3.0 für SolidCraft 0.42.0 Desktop:
 modellierte metrische Innen-/Außengewinde mit radialem Druckspiel, Mehrfachauswahl,
 Top/Bottom-Start, automatischer Seitenerkennung und optionaler Anlaufhilfe.
 
@@ -56,9 +66,10 @@ Nachweis für einen neuen Build.
 - `plugins/printable-threads/`: vollständiger Rust-Quellcode, Manifest, WIT, Tests und Dokumentation.
 - `tools/`: Setup, Vorbereitung des Originalreleases und Host-Teststarter.
 - `releases/0.3.0/`: unveränderter veröffentlichter Download plus Prüfsumme.
-- `.github/workflows/check.yml`: Rust-Tests, Format, Clippy, Archivprüfung, WASM-Komponenten-Build und ZIP-Artefakt.
+- `plugins/stl2sketch/`: STL2SKETCH, eigenes Rust-Crate mit Manifest, WIT 0.1, Tests und Doku.
+- `.github/workflows/check.yml`: je Plugin Rust-Tests, Format, Clippy, Archivprüfung, WASM-Komponenten-Build und ZIP-Artefakt.
 
 Quellen und Artefakte wurden aus der veröffentlichten0.3.0-ZIP wiederhergestellt und deren
-SHA-256 geprüft. Dieses Repository enthält ausschließlich das Gewinde-Plugin. Lizenz: MIT;
+SHA-256 geprüft. Lizenz: MIT;
 WIT und Drittanbieter-Lizenzen sind separat dokumentiert. Weitere technische Regeln und
 bekannte Grenzen stehen in `AGENTS.md`.
