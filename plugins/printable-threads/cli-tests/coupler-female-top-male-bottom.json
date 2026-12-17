@@ -1,0 +1,71 @@
+{
+  "entry": "thread",
+  "design": "coupler.sc",
+  "params": {
+    "sizing": "Manual",
+    "start": "Top",
+    "external_start": "Bottom",
+    "diameter": "60",
+    "pitch": "3",
+    "length": "10",
+    "clearance": "0.35",
+    "external_clearance": "0",
+    "lead_in": true,
+    "lead_depth": "auto",
+    "faces": [
+      {
+        "type": "face",
+        "body": "Coupler",
+        "index": 6,
+        "point": [
+          30,
+          0,
+          35
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Coupler",
+        "index": 1,
+        "point": [
+          30,
+          0,
+          10
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 2,
+        "mixed_matching": true,
+        "threads": [
+          {
+            "kind": "internal",
+            "start_mode": "Top",
+            "start_point": [
+              0,
+              0,
+              45
+            ],
+            "actual_length_mm": 10
+          },
+          {
+            "kind": "external",
+            "start_mode": "Bottom",
+            "start_point": [
+              0,
+              0,
+              0
+            ],
+            "actual_length_mm": 10
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

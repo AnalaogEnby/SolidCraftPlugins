@@ -1,0 +1,66 @@
+{
+  "entry": "thread",
+  "design": "m20-pair.sc",
+  "params": {
+    "sizing": "Auto",
+    "start": "Top",
+    "external_start": "Same as Start",
+    "diameter": "60",
+    "pitch": "3",
+    "length": "10",
+    "clearance": "0.35",
+    "external_clearance": "0",
+    "lead_in": false,
+    "lead_depth": "auto",
+    "faces": [
+      {
+        "type": "face",
+        "body": "Bolt",
+        "index": 0,
+        "point": [
+          10,
+          0,
+          12
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Block",
+        "index": 6,
+        "point": [
+          70,
+          0,
+          7.5
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 2,
+        "mixed_matching": true,
+        "sizing": "Auto at Run",
+        "threads": [
+          {
+            "kind": "external",
+            "nominal_diameter_mm": 20,
+            "pitch_mm": 2.5,
+            "radial_clearance_mm": 0,
+            "actual_length_mm": 10
+          },
+          {
+            "kind": "internal",
+            "nominal_diameter_mm": 20,
+            "pitch_mm": 2.5,
+            "radial_clearance_mm": 0.35,
+            "effective_designation": "M20.7x2.5"
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

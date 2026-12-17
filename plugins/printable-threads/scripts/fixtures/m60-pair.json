@@ -1,0 +1,5 @@
+[
+  {"command": "solid.cylinder", "params": {"diameter": 60, "height": 30, "base": [0, 0, 0], "body_name": "Shaft"}},
+  {"command": "solid.cylinder", "params": {"diameter": 90, "height": 20, "base": [120, 0, 0], "body_name": "Nut", "operation": "new_body"}},
+  {"command": "solid.cylinder", "params": {"diameter": 60, "height": 20, "base": [120, 0, 0], "operation": "cut", "targets": ["Nut"]}}
+]

@@ -1,0 +1,42 @@
+{
+  "entry": "thread",
+  "design": "odd-sizes.sc",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Bowl",
+        "index": 0,
+        "point": [
+          33.5,
+          0,
+          15
+        ]
+      }
+    ],
+    "sizing": "Manual",
+    "start": "Top",
+    "length": "15",
+    "lead_in": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 1,
+        "threads": [
+          {
+            "kind": "external",
+            "nominal_diameter_mm": 67,
+            "pitch_mm": 6,
+            "effective_designation": "M67x6",
+            "actual_length_mm": 15,
+            "lead_in": true
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

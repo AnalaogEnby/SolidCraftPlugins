@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0
+
+- Runs on SolidCraft 0.67.0 and later (`min_host_version`). 0.3.0 failed there on every run: the
+  Thread command dropped its `form` input, and the thread catalogue refuses designations with
+  float noise such as `M60.00000000000001x3`. Designations are now written cleanly (`M60.7x3`).
+- Built against `craft:plugin@0.2.0` (world `command-dialog-plugin`, wit-bindgen 0.57.1) with the
+  capabilities `commands@0.2`, `dialog@0.1` and `user-storage@0.1`.
+- Faces are picked in the dialog's own **Cylindrical faces** field; a selection made before
+  opening the dialog is taken over.
+- Any diameter: sizes outside the ISO coarse table keep their measured diameter and take the coarse
+  pitch of the next smaller catalogue size (Ø35 → M35x3.5, Ø67 → M67x6) instead of being refused.
+- Dialog hook: picking a face sets the dialog up. Manual fills diameter from the face and pitch
+  from your last pitch for that size (60 mm: 3 mm, else the coarse pitch) as editable suggestions;
+  Auto shows the values Run will use. Hints show which picks are internal and external, and fields
+  that do not apply are greyed out. Side detection works with display-mesh picks slightly off
+  the exact surface.
+- The dialog remembers start, length, lead-in, (from Manual runs) clearances and the pitch per
+  diameter, per user.
+- Holes and shafts picked together only share one size when they can mate (hole 75–102 % of the
+  shaft diameter, one shaft size); other picks are each sized on their own instead of failing.
+- Thread features are named by their result again (`Printable internal M60x3 +0.35 radial`): the
+  0.67 `timeline.redefine` keeps the name a feature was created with.
+- Declared field order, sections, a **Create threads** button, and disabled fields where they do
+  not apply (sizing fields in Auto, lead-in depth without lead-in).
+- Geometry is unchanged: on SolidCraft 0.67 the M60x3 pair with 0.35 mm internal clearance has
+  exactly the volume of SolidCraft's own thread with `clearance: 0.35`.
+- New host test cases in `cli-tests/` for `solidcraft-cli plugin test`.
+
 ## 0.3.0
 
 - One menu action detects internal/external cylinders automatically, including mixed mating selections.

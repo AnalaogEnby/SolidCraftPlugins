@@ -1,0 +1,33 @@
+{
+  "entry": "thread",
+  "design": "m20-pair.sc",
+  "params": {
+    "sizing": "Auto",
+    "faces": [
+      {
+        "type": "face",
+        "body": "Bolt",
+        "index": 0,
+        "point": [
+          10,
+          0,
+          12
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 1,
+        "threads": [
+          {
+            "kind": "external",
+            "nominal_diameter_mm": 20,
+            "pitch_mm": 2.5
+          }
+        ]
+      }
+    }
+  }
+}

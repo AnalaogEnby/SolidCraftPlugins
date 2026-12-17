@@ -12,5 +12,6 @@ with zipfile.ZipFile(zpath) as z:
  for name,digest in info['hashes'].items():assert hashlib.sha256(z.read(prefix+name)).hexdigest()==digest
 manifest=json.loads((p/'plugin.json').read_text());assert manifest['id']=='solidcraft-printable-threads'
 assert [e['name'] for e in manifest['runtime']['entries']]==['thread']
-assert manifest['capabilities']==['commands@0.1']
+assert manifest['capabilities']==['commands@0.2','dialog@0.1','user-storage@0.1']
+assert manifest['min_host_version']=='0.67.0'
 print('Original0.3.0 ZIP and runtime hashes verified; manifest contract valid.')

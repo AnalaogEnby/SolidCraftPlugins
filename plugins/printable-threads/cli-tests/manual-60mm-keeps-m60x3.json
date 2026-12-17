@@ -1,0 +1,35 @@
+{
+  "entry": "thread",
+  "design": "m60-pair.sc",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Nut",
+        "index": 3,
+        "point": [
+          150,
+          0,
+          10
+        ]
+      }
+    ],
+    "sizing": "Manual"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 1,
+        "threads": [
+          {
+            "kind": "internal",
+            "nominal_diameter_mm": 60,
+            "pitch_mm": 3,
+            "radial_clearance_mm": 0.35,
+            "effective_designation": "M60.7x3"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -54,12 +54,31 @@ pub const ISO_COARSE: &[(f64, f64)] = &[
 pub enum SuggestionError {
     InvalidDiameter,
     InvalidPitch,
-    NoCoarsePitch { measured_diameter: f64 },
+}
+
+/// Coarse pitch for any diameter: the ISO coarse pitch of the largest catalogue size not above
+/// it (M35 takes M33's 3.5 mm, M67 takes M64's 6 mm), 0.25 mm below M1, and past the table
+/// the coarsest pitches ISO 261 lists for large sizes: 6 mm up to 150 mm, then 8 mm.
+/// A rule for printable proportions, not a claim that the size is standardised.
+pub fn coarse_pitch_for(diameter: f64) -> f64 {
+    let tolerance = 0.001_f64.max(diameter * 1e-6);
+    if diameter >= 150.0 - tolerance {
+        return 8.0;
+    }
+    if diameter > 64.0 + tolerance {
+        return 6.0;
+    }
+    ISO_COARSE
+        .iter()
+        .rev()
+        .find(|(d, _)| *d <= diameter + tolerance)
+        .map_or(0.25, |(_, pitch)| *pitch)
 }
 
 /// Use an exact analytic cylinder radius as the nominal blank's diameter. If a pitch is
 /// explicitly supplied, preserve the measured diameter, including custom decimal sizes.
-/// Without a pitch, snap only within CAD numerical tolerance to a known nominal size.
+/// Without a pitch, snap only within CAD numerical tolerance to a known nominal size; any other
+/// diameter keeps its measured value and takes [`coarse_pitch_for`].
 /// This intentionally never interprets a tap-drill diameter as a larger thread's nominal.
 /// The UI must label the nominal-blank assumption, since a 5-mm smooth hole might also be
 /// the tap drill for an M6 thread; no surface property can resolve the user's intent.
@@ -87,7 +106,13 @@ pub fn suggest_nominal_blank(
             diameter: *diameter,
             pitch: *pitch,
         })
-        .ok_or(SuggestionError::NoCoarsePitch { measured_diameter })
+        .map_or(
+            Ok(MetricSize {
+                diameter: measured_diameter,
+                pitch: coarse_pitch_for(measured_diameter),
+            }),
+            Ok,
+        )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -136,11 +161,29 @@ mod tests {
         );
     }
     #[test]
-    fn custom_diameter_requires_explicit_pitch() {
-        assert!(matches!(
+    fn custom_diameter_keeps_its_size_with_a_coarse_rule_pitch() {
+        assert_eq!(
             suggest_nominal_blank(14.4, None),
-            Err(SuggestionError::NoCoarsePitch { .. })
-        ));
+            Ok(MetricSize {
+                diameter: 14.4,
+                pitch: 2.0
+            })
+        );
+        for (d, p) in [
+            (35.0, 3.5),
+            (67.0, 6.0),
+            (0.8, 0.25),
+            (100.0, 6.0),
+            (160.0, 8.0),
+        ] {
+            assert_eq!(
+                suggest_nominal_blank(d, None),
+                Ok(MetricSize {
+                    diameter: d,
+                    pitch: p
+                })
+            );
+        }
         assert_eq!(
             suggest_nominal_blank(14.4, Some(2.2)),
             Ok(MetricSize {
@@ -158,8 +201,18 @@ mod tests {
                 pitch: 1.75
             })
         );
-        assert!(suggest_nominal_blank(12.1, None).is_err());
-        assert!(suggest_nominal_blank(5.2, None).is_err());
+        // Outside CAD tolerance the measured size is kept, never snapped to a neighbour.
+        assert_eq!(
+            suggest_nominal_blank(12.1, None),
+            Ok(MetricSize {
+                diameter: 12.1,
+                pitch: 1.75
+            })
+        );
+        assert_eq!(
+            suggest_nominal_blank(5.2, None).map(|s| s.diameter),
+            Ok(5.2)
+        );
     }
     #[test]
     fn unknown_thread_intent_is_not_guessed_from_a_drill_hole() {

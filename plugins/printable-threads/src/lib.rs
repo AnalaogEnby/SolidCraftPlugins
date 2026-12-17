@@ -1,4 +1,4 @@
-//! Independent metric thread command plugin for SolidCraft 0.42.0.
+//! Independent metric thread command plugin for SolidCraft 0.67.0 and later.
 //! Geometry and persistent length expressions stay ordinary native timeline features.
 #![cfg_attr(
     not(test),
@@ -6,6 +6,7 @@
 )]
 
 pub mod coarse;
+pub mod dialog;
 pub mod inputs;
 mod mouth;
 
@@ -26,9 +27,18 @@ fn invalid(field: &str, reason: impl Into<String>) -> Error {
 }
 pub trait Runner {
     fn run(&mut self, command: &str, args: Value) -> Result<Value, Error>;
+    /// The user's remembered settings (`user-storage@0.1`), if any.
+    fn recall(&mut self) -> Option<Value> {
+        None
+    }
+    /// Remember settings for the next dialog. Best effort: a refused write keeps the old ones.
+    fn remember(&mut self, _settings: &Value) {}
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// Version reported in replies; matches plugin.json and Cargo.toml.
+pub const VERSION: &str = "0.4.0";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Side {
     Internal,
     External,
@@ -131,6 +141,15 @@ fn normalize(a: [f64; 3]) -> Result<[f64; 3], Error> {
         ));
     }
     Ok(a.map(|x| x / l))
+}
+/// A metric thread designation the 0.67 thread catalogue reads: sizes rounded to 1 nm and
+/// written without float noise (`M60x3`, `M60.7x3`, never `M60.00000000000001x3`).
+pub fn designation(diameter: f64, pitch: f64) -> String {
+    fn num(x: f64) -> String {
+        let s = format!("{x:.6}");
+        s.trim_end_matches('0').trim_end_matches('.').to_owned()
+    }
+    format!("M{}x{}", num(diameter), num(pitch))
 }
 fn mm(n: f64) -> Value {
     json!(format!("{n} mm"))
@@ -283,11 +302,12 @@ fn plan(host: &mut impl Runner, face: Face, raw: &Raw, side: Side) -> Result<Pla
     };
     positive(&diameter, "diameter", false)?;
     let pitch = if is_auto(&raw.pitch) {
-        let size=suggest_nominal_blank(diameter.value_mm,None).map_err(|_|invalid("pitch",format!("No coarse pitch in the supported metric catalogue for diameter {} mm. Enter the intended pitch explicitly.",diameter.value_mm)))?;
+        let size = suggest_nominal_blank(diameter.value_mm, None)
+            .map_err(|_| invalid("pitch", "Diameter must be a finite positive length."))?;
         if is_auto(&raw.diameter) {
             diameter = literal(size.diameter, "diameter")?;
         }
-        notes.push("Pitch auto proposes ISO coarse pitch; a smooth cylinder cannot reveal fine-thread pitch.".into());
+        notes.push("Pitch auto proposes a coarse pitch (ISO 261 for catalogue sizes, the next smaller size's pitch otherwise); a smooth cylinder cannot reveal fine-thread pitch.".into());
         literal(size.pitch, "pitch")?
     } else {
         resolve(host, &raw.pitch, "pitch")?
@@ -384,6 +404,7 @@ fn plan(host: &mut impl Runner, face: Face, raw: &Raw, side: Side) -> Result<Pla
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn probe(
     host: &mut impl Runner,
     face: &Face,
@@ -392,8 +413,9 @@ fn probe(
     side: Side,
     length: Option<&Resolved>,
     from: Option<[f64; 3]>,
+    name: &str,
 ) -> Result<(u64, Value, Value), Error> {
-    let mut params = json!({"face":face.point,"designation":designation,"form":"metric","modeled":false,"continuous_flanks":true,"starts":1,"hand":"right","name":"Printable thread"});
+    let mut params = json!({"face":face.point,"designation":designation,"modeled":false,"continuous_flanks":true,"starts":1,"hand":"right","name":name});
     if let Some(length) = length {
         params["length"] = length.native.clone();
     }
@@ -450,7 +472,7 @@ pub fn execute(host: &mut impl Runner, entry: &str, value: &Value) -> Result<Val
     }
     host.run("select.clear", json!({}))?;
     Ok(
-        json!({"version":"0.3.0","count":outputs.len(),"threads":outputs,"parameter_links":{"diameter_pitch_clearance":"snapshot at Run; rerun after changes","length":"native expression link","lead_depth":"native expression link"}}),
+        json!({"version":VERSION,"count":outputs.len(),"threads":outputs,"parameter_links":{"diameter_pitch_clearance":"snapshot at Run; rerun after changes","length":"native expression link","lead_depth":"native expression link"}}),
     )
 }
 // Side detection uses a temporary cosmetic feature only. Its provisional metric
@@ -458,7 +480,7 @@ pub fn execute(host: &mut impl Runner, entry: &str, value: &Value) -> Result<Val
 fn detect_side(host: &mut impl Runner, face: &Face) -> Result<Side, Error> {
     let d = face.radius * 2.0;
     let pitch = d / 20.0;
-    let reply=host.run("solid.thread",json!({"face":face.point,"designation":format!("M{d}x{pitch}"),"form":"metric","modeled":false,"starts":1,"hand":"right","name":"Printable side detection"}))?;
+    let reply=host.run("solid.thread",json!({"face":face.point,"designation":designation(d, pitch),"modeled":false,"starts":1,"hand":"right","name":"Printable side detection"}))?;
     if reply["thread"]["body"].as_str() != Some(face.body.as_str()) {
         return Err(invalid(
             "selection",
@@ -488,6 +510,7 @@ fn unified(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
         .ok_or_else(|| invalid("params", "Expected a parameter object."))?;
     for key in fields.keys() {
         if ![
+            "faces",
             "sizing",
             "start",
             "external_start",
@@ -504,8 +527,13 @@ fn unified(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
             return Err(invalid(key, "Unknown parameter."));
         }
     }
+    let picks = fields.remove("faces");
     let sizing = fields.remove("sizing").unwrap_or_else(|| json!("Manual"));
-    let auto=match sizing.as_str(){Some("Manual")=>false,Some("Auto")=>true,_=>return Err(invalid("sizing","Choose Manual or Auto. Auto computes at Run; it cannot prefill this host's open dialog."))};
+    let auto = match sizing.as_str() {
+        Some("Manual") => false,
+        Some("Auto") => true,
+        _ => return Err(invalid("sizing", "Choose Manual or Auto.")),
+    };
     let outside_start = fields
         .remove("external_start")
         .unwrap_or_else(|| json!("Same as Start"));
@@ -529,31 +557,21 @@ fn unified(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
         }
     }
     let raw = Raw::parse(Side::Internal, &Value::Object(fields))?;
+    if let Some(picks) = &picks {
+        select_picks(host, picks)?;
+    }
     let faces = selected(host)?;
     let mut detected = Vec::new();
     for face in faces {
         let side = detect_side(host, &face)?;
         detected.push((face, side));
     }
-    let mixed = detected.iter().any(|(_, s)| *s == Side::Internal)
-        && detected.iter().any(|(_, s)| *s == Side::External);
-    let common_diameter = if mixed && is_auto(&raw.diameter) {
-        let ds: Vec<f64> = detected
-            .iter()
-            .filter(|(_, s)| *s == Side::External)
-            .map(|(f, _)| 2.0 * f.radius)
-            .collect();
-        let first = ds
-            .first()
-            .copied()
-            .ok_or_else(|| invalid("diameter", "Mixed matching has no external reference."))?;
-        if ds.iter().any(|d| (d - first).abs() > 1e-6 * first.max(1.0)) {
-            return Err(invalid("diameter","Mixed Auto matching needs external cylinders of one nominal diameter. Select a matching group or enter a common nominal diameter."));
-        }
-        Some(first)
-    } else {
-        None
-    };
+    // Holes and shafts picked together form one matching group (shared nominal size) only when
+    // every hole could take the shafts' thread; otherwise each face is threaded on its own.
+    let sides: Vec<(f64, Side)> = detected.iter().map(|(f, s)| (2.0 * f.radius, *s)).collect();
+    let reference = dialog::matching_diameter(&sides);
+    let mixed = reference.is_some();
+    let common_diameter = reference.filter(|_| is_auto(&raw.diameter));
     let mut plans = Vec::new();
     for (face, side) in detected {
         let mut input = raw.clone();
@@ -608,19 +626,46 @@ fn unified(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
             ));
         }
     }
+    let sizes: Vec<MetricSize> = plans
+        .iter()
+        .map(|(p, _)| MetricSize {
+            diameter: p.diameter.value_mm,
+            pitch: p.pitch.value_mm,
+        })
+        .collect();
     let mut outputs = Vec::new();
     for (target, side) in plans {
         outputs.push(make_thread(host, target, side)?);
     }
     host.run("select.clear", json!({}))?;
+    let previous = host.recall();
+    if let Some(settings) = dialog::settings_to_remember(value, &sizes, previous.as_ref()) {
+        host.remember(&settings);
+    }
     Ok(
-        json!({"version":"0.3.0","count":outputs.len(),"mixed_matching":mixed,"sizing":if auto{"Auto at Run"}else{"Manual / per-field auto"},"threads":outputs,"parameter_links":{"diameter_pitch_clearance":"snapshot at Run","length":"native expression link","lead_depth":"native expression link"}}),
+        json!({"version":VERSION,"count":outputs.len(),"mixed_matching":mixed,"sizing":if auto{"Auto at Run"}else{"Manual / per-field auto"},"threads":outputs,"parameter_links":{"diameter_pitch_clearance":"snapshot at Run","length":"native expression link","lead_depth":"native expression link"}}),
     )
+}
+
+/// Faces picked in the dialog's selection field become the selection the run works on.
+fn select_picks(host: &mut impl Runner, picks: &Value) -> Result<(), Error> {
+    let items = picks
+        .as_array()
+        .filter(|a| !a.is_empty() && a.len() <= 32)
+        .ok_or_else(|| invalid("faces", "Pick 1 to 32 cylindrical faces."))?;
+    if items
+        .iter()
+        .any(|i| i["type"] != "face" || !i["body"].is_string())
+    {
+        return Err(invalid("faces", "Every pick must be a cylindrical face."));
+    }
+    host.run("select.set", json!({ "items": items }))?;
+    Ok(())
 }
 
 fn make_thread(host: &mut impl Runner, mut p: Plan, side: Side) -> Result<Value, Error> {
     let original_point = p.face.point;
-    let nominal = format!("M{}x{}", p.diameter.value_mm, p.pitch.value_mm);
+    let nominal = designation(p.diameter.value_mm, p.pitch.value_mm);
     // Probe the whole original cylinder before changing it, to get exact ends and side.
     let (temporary, whole, _) = probe(
         host,
@@ -630,6 +675,7 @@ fn make_thread(host: &mut impl Runner, mut p: Plan, side: Side) -> Result<Value,
         side,
         None,
         Some(original_point),
+        "Printable thread probe",
     )?;
     let axis = normalize(vector(&whole["axis"], "thread.axis")?)?;
     let origin = vector(&whole["axis_point"], "thread.axis_point")?;
@@ -697,15 +743,23 @@ fn make_thread(host: &mut impl Runner, mut p: Plan, side: Side) -> Result<Value,
             p.notes.push("External clearance offsets the complete selected cylinder, including any unthreaded remainder.".into());
         }
     }
-    let designation = format!("M{effective}x{}", p.pitch.value_mm);
+    let effective_designation = designation(effective, p.pitch.value_mm);
+    // timeline.redefine keeps a feature's name, so the final name is given at creation.
+    let name = format!(
+        "Printable {} {} +{} radial",
+        side.label(),
+        designation(p.diameter.value_mm, p.pitch.value_mm),
+        dialog::short(c)
+    );
     let (feature, thread, mut params) = probe(
         host,
         &p.face,
-        &designation,
+        &effective_designation,
         p.pitch.value_mm,
         side,
         p.length.as_ref(),
         Some(from),
+        &name,
     )?;
     let thread_start = thread["start"]
         .as_f64()
@@ -731,13 +785,7 @@ fn make_thread(host: &mut impl Runner, mut p: Plan, side: Side) -> Result<Value,
         }
     }
     params["modeled"] = json!(true);
-    params["name"] = json!(format!(
-        "Printable {} M{}x{} +{} radial",
-        side.label(),
-        p.diameter.value_mm,
-        p.pitch.value_mm,
-        c
-    ));
+    params["name"] = json!(name);
     if side == Side::External {
         if let Some(lead) = &p.lead {
             params["tip"] = json!("start");
@@ -767,7 +815,7 @@ fn make_thread(host: &mut impl Runner, mut p: Plan, side: Side) -> Result<Value,
         None
     };
     Ok(
-        json!({"kind":side.label(),"start_mode":p.start.label(),"start_point":from,"start_reference_axis":reference,"body":p.face.body,"source_face_index":p.face.index,"nominal_diameter_mm":p.diameter.value_mm,"pitch_mm":p.pitch.value_mm,"actual_length_mm":actual_length,"radial_clearance_mm":c,"effective_designation":designation,"effective_minor_diameter_mm":2.0*minor_radius,"blank_prepared":normalized,"native_thread_feature":feature,"resolved_thread":thread,"native":native,"lead_in":p.lead.is_some(),"lead_depth_mm":p.lead.as_ref().map(|l|l.value_mm),"internal_lead_feature":lead_result,"notes":p.notes}),
+        json!({"kind":side.label(),"start_mode":p.start.label(),"start_point":from,"start_reference_axis":reference,"body":p.face.body,"source_face_index":p.face.index,"nominal_diameter_mm":p.diameter.value_mm,"pitch_mm":p.pitch.value_mm,"actual_length_mm":actual_length,"radial_clearance_mm":c,"effective_designation":effective_designation,"effective_minor_diameter_mm":2.0*minor_radius,"blank_prepared":normalized,"native_thread_feature":feature,"resolved_thread":thread,"native":native,"lead_in":p.lead.is_some(),"lead_depth_mm":p.lead.as_ref().map(|l|l.value_mm),"internal_lead_feature":lead_result,"notes":p.notes}),
     )
 }
 
@@ -854,11 +902,13 @@ fn suggestions(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
 
 #[cfg(target_arch = "wasm32")]
 mod guest {
-    wit_bindgen::generate!({path:"wit",world:"command-plugin"});
+    wit_bindgen::generate!({path:"wit",world:"command-dialog-plugin"});
     use super::*;
     use craft::plugin::{
         commands,
+        log::{log, Level},
         types::{FieldFailure, PluginError},
+        user_storage,
     };
     struct Host;
     impl Runner for Host {
@@ -868,16 +918,28 @@ mod guest {
             serde_json::from_str(&reply)
                 .map_err(|e| invalid(command, format!("Invalid host JSON: {e}")))
         }
+        fn recall(&mut self) -> Option<Value> {
+            let text = user_storage::get(dialog::SETTINGS_KEY).ok()??;
+            serde_json::from_str(&text).ok()
+        }
+        fn remember(&mut self, settings: &Value) {
+            if let Err(e) = user_storage::set(dialog::SETTINGS_KEY, &settings.to_string()) {
+                log(Level::Warn, &format!("Settings were not remembered: {e:?}"));
+            }
+        }
+    }
+    fn parse(params: &str) -> Result<Value, PluginError> {
+        serde_json::from_str(params).map_err(|e| {
+            PluginError::InvalidInput(FieldFailure {
+                field: "params".into(),
+                reason: e.to_string(),
+            })
+        })
     }
     struct PrintableThreads;
     impl exports::craft::plugin::entry::Guest for PrintableThreads {
         fn execute(entry: String, params: String) -> Result<String, PluginError> {
-            let v = serde_json::from_str(&params).map_err(|e| {
-                PluginError::InvalidInput(FieldFailure {
-                    field: "params".into(),
-                    reason: e.to_string(),
-                })
-            })?;
+            let v = parse(&params)?;
             super::execute(&mut Host, &entry, &v)
                 .map(|v| v.to_string())
                 .map_err(|e| {
@@ -886,6 +948,12 @@ mod guest {
                         reason: e.reason,
                     })
                 })
+        }
+    }
+    impl exports::craft::plugin::dialog_provider::Guest for PrintableThreads {
+        fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
+            let v = parse(&values)?;
+            Ok(dialog::update_fields(&mut Host, &entry, &v).to_string())
         }
     }
     export!(PrintableThreads);

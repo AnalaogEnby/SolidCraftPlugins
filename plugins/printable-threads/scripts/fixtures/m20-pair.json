@@ -1,0 +1,5 @@
+[
+  {"command": "solid.cylinder", "params": {"diameter": 20, "height": 25, "base": [0, 0, 0], "body_name": "Bolt"}},
+  {"command": "solid.box", "params": {"length": 40, "width": 40, "height": 15, "corner": [40, -20, 0], "body_name": "Block", "operation": "new_body"}},
+  {"command": "solid.cylinder", "params": {"diameter": 20, "height": 15, "base": [60, 0, 0], "operation": "cut", "targets": ["Block"]}}
+]

@@ -17,6 +17,12 @@ jobs:
       - run: bash scripts/check.sh
       - run: cargo install --locked wasm-tools --version 1.263.0
       - run: bash build.sh
+      - name: Host tests on SolidCraft 0.67.0
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/solidcraft.deb" https://github.com/tangency-labs/solidcraft/releases/download/v0.67.0/solidcraft-linux-x86_64.deb
+          dpkg-deb -x "$RUNNER_TEMP/solidcraft.deb" "$RUNNER_TEMP/solidcraft"
+          SOLIDCRAFT_CLI="$RUNNER_TEMP/solidcraft/usr/bin/solidcraft-cli" bash scripts/cli-test.sh
       - uses: actions/upload-artifact@v4
         with:
           name: printable-threads-build

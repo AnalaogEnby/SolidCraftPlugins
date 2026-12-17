@@ -1,26 +1,37 @@
-# Printable Threads 0.3.0
+# Printable Threads 0.4.0
 
-Independent native-command plugin for SolidCraft **0.42.0 desktop**. This release
-uses one menu/ribbon action, detects each selected cylindrical face as internal
-or external, and produces native modeled right-hand metric threads.
+Independent native-command plugin for SolidCraft **0.67.0 or later** (desktop). It
+uses one menu/ribbon action, detects each picked cylindrical face as internal or
+external, and produces native modeled right-hand metric threads. Version 0.3.0 was
+built for SolidCraft 0.42.0 and fails on 0.67, whose Thread command no longer takes
+the `form` input; 0.4.0 is the port to the current plugin API.
 
 ## Install
 
-Download the versioned ZIP from the private download page. Choose **Plugins >
+Download the versioned ZIP from the GitHub release. Choose **Plugins >
 Install plugin...**, replace the installed package, then restart SolidCraft once
 to refresh any open/cached plugin forms. Existing native features keep their values.
 
 ## One dialog
 
-Select 1–32 cylindrical faces on source parts and open **Printable thread**.
-The plugin detects the side through the native evaluator, not a diameter or
-surface-normal guess. Mixed internal/external selections are supported in one
-atomic transaction and one Undo step.
+Open **Printable thread** and pick 1–32 cylindrical faces on source parts in the
+**Cylindrical faces** field (faces selected before opening the dialog are taken
+over). At Run the plugin detects each side through the native evaluator, not a
+diameter or surface-normal guess. Mixed internal/external selections are supported
+in one atomic transaction and one Undo step.
+
+While the dialog is open, a read-only dialog hook (`dialog@0.1`) shows under the
+faces field which picks are internal and which external, greys out the clearance
+and start fields that do not apply to the picked sides, and in Auto mode writes the
+computed diameter, pitch and clearance into the open fields. The hook never edits
+the design; Run computes everything again with the same rules.
 
 | Input | Meaning |
 |---|---|
 | Sizing mode: Manual | Use the fields below. Each scalar field can also contain `auto`. |
-| Sizing mode: Auto | Calculate nominal diameter, ISO coarse pitch and clearance **at Run**. Thread length remains as entered. |
+| Cylindrical faces | 1–32 picked faces: holes, shafts or both. |
+| Sizing mode: Manual | The picks fill diameter, pitch and clearance as editable suggestions (see below). |
+| Sizing mode: Auto | Fill nominal diameter, coarse pitch and clearance from the picks in the open dialog (greyed out), and compute them again at Run. Thread length remains as entered. |
 | Start end | `Top`, `Bottom`, or `Picked end`; default `Top`. |
 | Nominal diameter / Pitch | Number in mm, SolidCraft length expression, or `auto`. Defaults `60` / `3`. |
 | Thread length | Number, persistent length expression, or `auto` for the complete selected cylinder; default `20`. |
@@ -48,11 +59,13 @@ and **M60x3 outside**, preserving the successful print calibration.
 
 ## Mixed matching and automatic sizing
 
-All mixed targets share the nominal diameter and pitch. With `diameter=auto`,
-a mixed selection takes its common nominal diameter from the selected external
-cylinder(s), so an existing tap-drill-sized internal bore does not become the
-wrong nominal size. External reference diameters must agree; otherwise select a
-matching group or enter a suitable common nominal diameter.
+Holes and shafts picked together form a **matching group** when all shafts have
+one diameter and every hole could take that thread (hole between 75 % and 102 % of
+the shaft diameter). A group shares nominal diameter and pitch; with
+`diameter=auto` the shared size comes from the shaft, so a tap-drill-sized bore
+does not become the wrong nominal size. Picks that are no such group (a 67 mm
+shaft and a 35 mm hole of another part, or shafts of different sizes) are
+threaded each on its own size.
 
 On internal-only selections `diameter=auto` assumes that the smooth cylinder is
 a **nominal blank**, not a tap drill. A smooth surface cannot reveal intended
@@ -66,13 +79,39 @@ need calibration. Manual or combined mating clearances that remove all radial
 engagement are refused. Unsuitable internal bore diameters are prepared to the
 effective minor cylinder before threading, affecting the entire selected face.
 
-## Auto button limitation in SolidCraft 0.42.0
+## Any diameter, set up from the pick
 
-This host exposes static schema forms, no guest UI controls or field-change
-callbacks. The guest runs only at Run. Therefore **Auto mode computes at Run;
-it does not prefill the open dialog**, and this release contains no fake Auto
-button. A real calculate-and-prefill button requires a SolidCraft host/API change.
-The earlier separate read-only suggestion menu is replaced by the single action.
+Every diameter works. Catalogue sizes take their ISO coarse pitch (M20 → 2.5 mm).
+Any other size keeps its measured diameter and takes the coarse pitch of the next
+smaller catalogue size (Ø35 → M35x3.5, Ø67 → M67x6); below M1 the pitch is
+0.25 mm, above 64 mm 6 mm and from 150 mm 8 mm. This is a rule for printable
+proportions, not a claim that the size is standardised.
+
+As soon as faces are picked, the dialog sets itself up (SolidCraft 0.67's dialog
+hook; 0.42 had none, so 0.3.0 only computed Auto at Run):
+
+- **Manual** fills the fields as editable suggestions: nominal diameter from the
+  picked cylinder (in a mixed group from the external one), pitch = your last
+  Manual pitch for that diameter, else 3 mm for 60 mm (the print-tested M60x3),
+  else the coarse pitch above. For small pitches the internal clearance is capped
+  at half the profile depth. A field you typed in keeps your value.
+- **Auto** shows the values Run will use in greyed-out fields (for example `20`,
+  `2.5`, `0.35` for a 20 mm shaft and hole).
+- When separate picks differ in size, diameter and pitch say `auto` and each
+  cylinder is sized on its own at Run.
+
+Auto values remain suggestions from a smooth cylinder, as described above.
+
+## Remembered settings
+
+After a successful run the plugin stores start, external start, thread length,
+lead-in and lead-in depth, and in Manual mode both clearances, with
+`user-storage@0.1`. The next dialog starts from them; edited fields always win.
+They are kept per user in SolidCraft's settings folder, never in a design, and
+writing them adds no Undo step. Scripts and agent calls that leave one of these
+inputs out get the remembered value too; inputs they supply are used as given.
+Manual runs also remember the pitch per nominal diameter (up to 64 sizes), which
+the next pick of that size suggests. Diameter and sizing mode are not remembered.
 
 ## Parameters and native results
 
@@ -91,8 +130,10 @@ by pipes embedded in fillet/chamfer face names. Complete current names are match
 without splitting their contents. Genuine ambiguity and blind floors remain
 refused, with the complete invocation rolled back.
 
-Guest permissions remain limited to the exact manifest command grants. No file,
-network, clock or sensitive command-group access is requested. Native CAD limits
+Guest permissions remain limited to the exact manifest command grants (0.4.0 adds
+`inspect.classify_points` for the dialog hook). No file, network, clock or sensitive
+command-group access is requested. Capabilities: `commands@0.2`, `dialog@0.1`,
+`user-storage@0.1`; `min_host_version` is 0.67.0. Native CAD limits
 and boolean/offset refusals still apply; no partial target edits are committed.
 
 ## Build
@@ -109,4 +150,8 @@ cargo test --locked
 complete source, lockfile, host WIT and licence texts under `source/`. Its manifest
 is named `source/plugin-manifest.json` because the installer accepts exactly one
 `plugin.json`; `build.sh` restores the source manifest filename on extraction.
-See the verification report and evidence for actual host and GUI tests.
+
+Host tests: `SOLIDCRAFT_CLI=/path/to/solidcraft-cli bash scripts/cli-test.sh` runs
+`cli-tests/*.json` through `solidcraft-cli plugin test` on the real host. The cases
+are kept out of the release ZIP. `TEST-REPORT.md` and `evidence/` describe the
+0.3.0 tests on SolidCraft 0.42.

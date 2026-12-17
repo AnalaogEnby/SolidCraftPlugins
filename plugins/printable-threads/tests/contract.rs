@@ -366,17 +366,19 @@ fn automatic_nominal_diameter_and_coarse_pitch_are_explicit_suggestions() {
 }
 
 #[test]
-fn custom_diameter_requires_explicit_pitch_when_coarse_is_unknown() {
+fn custom_diameter_keeps_its_size_with_a_coarse_rule_pitch() {
     let mut h = Host::new(true);
     h.selection = json!({"items":[cylinder("Part",1,0.0,7.2,2.0)]});
-    let error = execute(
+    let auto = execute(
         &mut h,
         "internal",
         &json!({"diameter":"auto","pitch":"auto"}),
     )
-    .unwrap_err();
-    assert_eq!(error.field, "pitch");
-    assert!(h.edits().is_empty());
+    .unwrap();
+    assert_eq!(auto["threads"][0]["nominal_diameter_mm"], 14.4);
+    assert_eq!(auto["threads"][0]["pitch_mm"], 2.0);
+    let mut h = Host::new(true);
+    h.selection = json!({"items":[cylinder("Part",1,0.0,7.2,2.0)]});
     let output = execute(
         &mut h,
         "internal",

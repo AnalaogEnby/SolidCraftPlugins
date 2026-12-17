@@ -1,0 +1,5 @@
+[
+  {"command": "solid.cylinder", "params": {"diameter": 60, "height": 20, "base": [0, 0, 0], "body_name": "Coupler"}},
+  {"command": "solid.cylinder", "params": {"diameter": 90, "height": 25, "base": [0, 0, 20], "operation": "join", "targets": ["Coupler"]}},
+  {"command": "solid.cylinder", "params": {"diameter": 60, "height": 20, "base": [0, 0, 25], "operation": "cut", "targets": ["Coupler"]}}
+]

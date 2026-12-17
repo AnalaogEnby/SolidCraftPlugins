@@ -1,0 +1,5 @@
+[
+  {"command": "solid.cylinder", "params": {"diameter": 67, "height": 30, "base": [0, 0, 0], "body_name": "Bowl"}},
+  {"command": "solid.cylinder", "params": {"diameter": 50, "height": 15, "base": [100, 0, 0], "body_name": "Ring", "operation": "new_body"}},
+  {"command": "solid.cylinder", "params": {"diameter": 35, "height": 15, "base": [100, 0, 0], "operation": "cut", "targets": ["Ring"]}}
+]
