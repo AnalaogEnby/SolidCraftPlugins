@@ -5,11 +5,13 @@ und Link zu seinen Releases.
 
 | Plugin | Version | SolidCraft | Releases |
 |---|---|---|---|
-| [STL2SKETCH](#stl2sketch) | 0.1.1 | ab 0.67.0 | [alle STL2SKETCH-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=stl2sketch-v&expanded=true) |
-| [Printable Threads](#printable-threads) | 0.3.0 | 0.42.0 | [alle Printable-Threads-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=printable-threads-v&expanded=true) |
+| [STL2SKETCH](#stl2sketch) | 0.1.1 | ab 0.67.0 | [alle STL2SKETCH-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=STL2SKETCH&expanded=true) |
+| [Printable Threads](#printable-threads) | 0.3.0 | 0.42.0 | [alle Printable-Threads-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) |
 
-Jeder Release trägt im Tag den Namen seines Plugins: `stl2sketch-v<version>` bzw.
-`printable-threads-v<version>`. Die Links oben filtern die Releaseliste nach genau diesem Präfix.
+Jeder Release trägt den Plugin-Namen im Titel („STL2SKETCH 0.1.1“, „Printable Threads 0.3.0“)
+und im Tag (`stl2sketch-v<version>` bzw. `printable-threads-v<version>`). Die Links oben suchen
+in der Releaseliste nach dem Plugin-Namen; GitHubs Release-Suche durchsucht Titel und Notes,
+nicht den Tag.
 
 ---
 
@@ -18,7 +20,7 @@ Jeder Release trägt im Tag den Namen seines Plugins: `stl2sketch-v<version>` bz
 Aus einer ebenen Seite einer importierten STL eine Skizze machen, die genau auf dieser Seite
 liegt, um an die STL anzubauen (anextrudieren, ausschneiden, weiterzeichnen).
 
-**Releases:** [alle STL2SKETCH-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=stl2sketch-v&expanded=true) ·
+**Releases:** [alle STL2SKETCH-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=STL2SKETCH&expanded=true) ·
 [aktuell: 0.1.1](https://github.com/AnalaogEnby/SolidCraftPlugins/releases/tag/stl2sketch-v0.1.1)
 
 ### Installieren
@@ -72,7 +74,7 @@ bash build.sh          # dist/solidcraft-stl2sketch-<version>.zip
 Modellierte metrische Innen- und Außengewinde für SolidCraft 0.42.0 mit radialem Druckspiel,
 Mehrfachauswahl, Top/Bottom-Start, automatischer Seitenerkennung und optionaler Anlaufhilfe.
 
-**Releases:** [alle Printable-Threads-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=printable-threads-v&expanded=true) ·
+**Releases:** [alle Printable-Threads-Releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) ·
 [aktuell: 0.3.0](https://github.com/AnalaogEnby/SolidCraftPlugins/releases/tag/printable-threads-v0.3.0)
 
 ### Installieren
@@ -150,8 +152,10 @@ dann in eine **WASM-Komponente** um; ein Core-WASM allein ist nicht installierba
 Im Actions-Tab **Release › Run workflow** starten und das Plugin wählen. Der Workflow liest die
 Version aus `plugins/<plugin>/plugin.json`, setzt den Tag `<plugin>-v<version>` und veröffentlicht
 den Release mit ZIP und SHA-256-Datei. Die Release-Notes kommen aus
-`plugins/<plugin>/release-notes/<version>.md`. Durch das Plugin-Präfix im Tag erscheinen neue
-Releases automatisch in den gefilterten Links oben.
+`plugins/<plugin>/release-notes/<version>.md`. Der Release-Titel ist „<Name> <Version>“ aus
+`plugin.json`, darum erscheinen neue Releases automatisch in den gefilterten Links oben. Release-Notes
+eines Plugins sollten den Namen des anderen Plugins nicht erwähnen, sonst taucht der Release in
+beiden Listen auf.
 
 ### Struktur
 
