@@ -153,5 +153,5 @@ is named `source/plugin-manifest.json` because the installer accepts exactly one
 
 Host tests: `SOLIDCRAFT_CLI=/path/to/solidcraft-cli bash scripts/cli-test.sh` runs
 `cli-tests/*.json` through `solidcraft-cli plugin test` on the real host. The cases
-are kept out of the release ZIP. The German report and `evidence/` describe the
+are kept out of the release ZIP. `TEST-REPORT.md` and `evidence/` describe the
 0.3.0 tests on SolidCraft 0.42.

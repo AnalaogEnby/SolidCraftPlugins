@@ -11,13 +11,14 @@ separate Texture Displacement project: do not import its source, artifacts, conv
 dependencies.
 
 Read this file, the repository README, `plugins/printable-threads/README.md`,
-`ANLEITUNG-DE.md`, `CHANGELOG.md` and `PRUEFBERICHT-DE.md` before modifying behavior.
+`GUIDE.md`, `CHANGELOG.md` and `TEST-REPORT.md` before modifying behavior.
 Inspect `git status` and preserve existing edits. Read the actual Rust implementation
 and manifest rather than relying on this handover alone. Chat replies to the user should
 normally be German. Everything written into the repository or onto GitHub is English: README
 and new docs, commit messages, PR titles and descriptions, release titles and release notes,
-code identifiers and comments (user rule since 2026-12-17). Existing German guides
-(`ANLEITUNG-DE.md`, `PRUEFBERICHT-DE.md`) and published release notes stay as they are.
+code identifiers and comments (user rule since 2026-12-17). The former German guides were
+translated to `GUIDE.md` and `TEST-REPORT.md`; do not add German docs again. Historical
+`evidence/` files and archived release ZIPs stay unchanged.
 
 The repository was initially empty. Source, WIT, examples, historical tests and the
 original package were recovered from the previously published 0.3.0 ZIP. The original

@@ -51,7 +51,7 @@ so extruding in the positive direction builds onto the STL. A single Undo revert
 - A click too close to an edge or on a curved area stops with a message and changes nothing.
 - For coarse scan meshes a larger section depth (e.g. 0.2 mm) can help.
 
-More: [German guide](plugins/stl2sketch/ANLEITUNG-DE.md) ·
+More: [guide](plugins/stl2sketch/GUIDE.md) ·
 [technical README](plugins/stl2sketch/README.md) ·
 [changelog](plugins/stl2sketch/CHANGELOG.md)
 
@@ -108,8 +108,8 @@ For M60, Auto picks the coarse pitch 5.5 mm; for M60×3 choose Manual/Pitch 3 ex
 
 More: [plugin README](plugins/printable-threads/README.md) ·
 [changelog](plugins/printable-threads/CHANGELOG.md) ·
-German guide and test report for 0.3.0: [ANLEITUNG-DE](plugins/printable-threads/ANLEITUNG-DE.md),
-[PRUEFBERICHT-DE](plugins/printable-threads/PRUEFBERICHT-DE.md)
+guide and test report for 0.3.0: [GUIDE](plugins/printable-threads/GUIDE.md),
+[TEST-REPORT](plugins/printable-threads/TEST-REPORT.md)
 
 ### Build and check
 
