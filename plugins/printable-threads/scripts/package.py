@@ -8,11 +8,11 @@ manifest=json.loads((ROOT/'plugin.json').read_text());version=manifest['version'
 if out.exists():shutil.rmtree(out)
 out.mkdir(parents=True)
 (out/'plugin.wasm').write_bytes(wasm_bytes)
-for f in ['plugin.json','README.md','ANLEITUNG-DE.md','PRUEFBERICHT-DE.md','CHANGELOG.md','LICENSE','LICENSE-SOLIDCRAFT-MIT','LICENSE-SOLIDCRAFT-APACHE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt']:
+for f in ['plugin.json','README.md','GUIDE.md','TEST-REPORT.md','CHANGELOG.md','LICENSE','LICENSE-SOLIDCRAFT-MIT','LICENSE-SOLIDCRAFT-APACHE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt']:
  shutil.copyfile(ROOT/f,out/f)
 for d in ['examples','evidence']:shutil.copytree(ROOT/d,out/d)
 source=out/'source';source.mkdir()
-for f in ['Cargo.toml','Cargo.lock','build.sh','README.md','ANLEITUNG-DE.md','PRUEFBERICHT-DE.md','CHANGELOG.md','LICENSE','LICENSE-SOLIDCRAFT-MIT','LICENSE-SOLIDCRAFT-APACHE','THIRD-PARTY-NOTICES.md']:
+for f in ['Cargo.toml','Cargo.lock','build.sh','README.md','GUIDE.md','TEST-REPORT.md','CHANGELOG.md','LICENSE','LICENSE-SOLIDCRAFT-MIT','LICENSE-SOLIDCRAFT-APACHE','THIRD-PARTY-NOTICES.md']:
  shutil.copyfile(ROOT/f,source/f)
 for d in ['src','tests','wit','scripts']:
  shutil.copytree(ROOT/d,source/d,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
