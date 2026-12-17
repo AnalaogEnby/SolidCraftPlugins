@@ -1,0 +1,55 @@
+{
+  "entry": "thread",
+  "design": "odd-sizes.sc",
+  "params": {
+    "faces": [
+      {
+        "type": "face",
+        "body": "Bowl",
+        "index": 0,
+        "point": [
+          33.5,
+          0,
+          15
+        ]
+      },
+      {
+        "type": "face",
+        "body": "Ring",
+        "index": 3,
+        "point": [
+          117.5,
+          0,
+          7.5
+        ]
+      }
+    ],
+    "sizing": "Manual",
+    "start": "Top",
+    "length": "12",
+    "lead_in": true
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "count": 2,
+        "mixed_matching": false,
+        "threads": [
+          {
+            "kind": "external",
+            "effective_designation": "M67x6",
+            "actual_length_mm": 12
+          },
+          {
+            "kind": "internal",
+            "effective_designation": "M35.7x3.5",
+            "actual_length_mm": 12
+          }
+        ]
+      }
+    },
+    "model": {
+      "body_count": 2
+    }
+  }
+}

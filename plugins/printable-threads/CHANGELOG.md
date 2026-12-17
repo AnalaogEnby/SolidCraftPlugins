@@ -18,6 +18,8 @@
   the exact surface.
 - The dialog remembers start, length, lead-in, (from Manual runs) clearances and the pitch per
   diameter, per user.
+- Holes and shafts picked together only share one size when they can mate (hole 75–102 % of the
+  shaft diameter, one shaft size); other picks are each sized on their own instead of failing.
 - Thread features are named by their result again (`Printable internal M60x3 +0.35 radial`): the
   0.67 `timeline.redefine` keeps the name a feature was created with.
 - Declared field order, sections, a **Create threads** button, and disabled fields where they do

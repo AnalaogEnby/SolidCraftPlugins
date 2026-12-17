@@ -59,11 +59,13 @@ and **M60x3 outside**, preserving the successful print calibration.
 
 ## Mixed matching and automatic sizing
 
-All mixed targets share the nominal diameter and pitch. With `diameter=auto`,
-a mixed selection takes its common nominal diameter from the selected external
-cylinder(s), so an existing tap-drill-sized internal bore does not become the
-wrong nominal size. External reference diameters must agree; otherwise select a
-matching group or enter a suitable common nominal diameter.
+Holes and shafts picked together form a **matching group** when all shafts have
+one diameter and every hole could take that thread (hole between 75 % and 102 % of
+the shaft diameter). A group shares nominal diameter and pitch; with
+`diameter=auto` the shared size comes from the shaft, so a tap-drill-sized bore
+does not become the wrong nominal size. Picks that are no such group (a 67 mm
+shaft and a 35 mm hole of another part, or shafts of different sizes) are
+threaded each on its own size.
 
 On internal-only selections `diameter=auto` assumes that the smooth cylinder is
 a **nominal blank**, not a tap drill. A smooth surface cannot reveal intended

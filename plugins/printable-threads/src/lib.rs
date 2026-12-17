@@ -566,25 +566,12 @@ fn unified(host: &mut impl Runner, value: &Value) -> Result<Value, Error> {
         let side = detect_side(host, &face)?;
         detected.push((face, side));
     }
-    let mixed = detected.iter().any(|(_, s)| *s == Side::Internal)
-        && detected.iter().any(|(_, s)| *s == Side::External);
-    let common_diameter = if mixed && is_auto(&raw.diameter) {
-        let ds: Vec<f64> = detected
-            .iter()
-            .filter(|(_, s)| *s == Side::External)
-            .map(|(f, _)| 2.0 * f.radius)
-            .collect();
-        let first = ds
-            .first()
-            .copied()
-            .ok_or_else(|| invalid("diameter", "Mixed matching has no external reference."))?;
-        if ds.iter().any(|d| (d - first).abs() > 1e-6 * first.max(1.0)) {
-            return Err(invalid("diameter","Mixed Auto matching needs external cylinders of one nominal diameter. Select a matching group or enter a common nominal diameter."));
-        }
-        Some(first)
-    } else {
-        None
-    };
+    // Holes and shafts picked together form one matching group (shared nominal size) only when
+    // every hole could take the shafts' thread; otherwise each face is threaded on its own.
+    let sides: Vec<(f64, Side)> = detected.iter().map(|(f, s)| (2.0 * f.radius, *s)).collect();
+    let reference = dialog::matching_diameter(&sides);
+    let mixed = reference.is_some();
+    let common_diameter = reference.filter(|_| is_auto(&raw.diameter));
     let mut plans = Vec::new();
     for (face, side) in detected {
         let mut input = raw.clone();

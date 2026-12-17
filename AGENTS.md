@@ -63,8 +63,9 @@ read `plugin.json` for authoritative defaults and field order.
   is **5.5 mm**, not3. Preserve Manual/Pitch3 for the user's M60×3 case.
 - A smooth cylinder cannot reveal an intended fine pitch. A tap-drill hole does not
   uniquely identify its intended nominal thread. Describe auto values as suggestions.
-- Mixed auto groups use external cylinder diameter as the common nominal reference;
-  ambiguous incompatible external references must fail transactionally.
+- Mixed auto groups use external cylinder diameter as the common nominal reference. Since 0.4.0
+  a group only forms when all shafts share one diameter and every hole mates
+  (`dialog::mates`: 75–102 % of it); other mixed picks are sized per face instead of failing.
 - Do not silently drop an explicitly entered thread length in Auto mode.
 
 ## Code map

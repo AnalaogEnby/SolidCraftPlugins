@@ -121,7 +121,35 @@ pub fn settings_to_remember(
     (!kept.is_empty()).then_some(Value::Object(kept))
 }
 
-/// The one diameter the picks share: the external cylinders' in a mixed group (as Run does).
+/// Whether a hole of `internal` mm can take the thread of a shaft of `external` mm: the hole is
+/// the nominal blank or a tap-drill-like bore of the same size, never larger.
+pub fn mates(internal: f64, external: f64) -> bool {
+    internal <= external * 1.02 + 1e-6 && internal >= external * 0.75
+}
+
+/// A matching group's shared nominal diameter: holes and shafts picked together, all shafts of
+/// one diameter and every hole able to take that thread. `None` when the picks are not such a
+/// group (only one side, shafts of different sizes, or a hole that does not fit); then each face
+/// is threaded on its own.
+pub fn matching_diameter(picks: &[(f64, Side)]) -> Option<f64> {
+    let ext: Vec<f64> = picks
+        .iter()
+        .filter(|(_, s)| *s == Side::External)
+        .map(|(d, _)| *d)
+        .collect();
+    let first = *ext.first()?;
+    let same = ext
+        .iter()
+        .all(|d| (d - first).abs() <= 1e-6 * first.max(1.0));
+    let mut holes = picks
+        .iter()
+        .filter(|(_, s)| *s == Side::Internal)
+        .peekable();
+    holes.peek()?;
+    (same && holes.all(|(d, _)| mates(*d, first))).then_some(first)
+}
+
+/// The one diameter the picks share: the external cylinders' in a matching group (as Run does).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Reference {
     None,
@@ -131,32 +159,28 @@ pub enum Reference {
     },
     /// Separate faces of different sizes.
     Varied,
-    /// A mixed group whose external cylinders differ.
-    MixedConflict,
 }
 
 pub fn reference(picks: &[Pick]) -> Reference {
     if picks.is_empty() {
         return Reference::None;
     }
-    let has = |s: Side| picks.iter().any(|p| p.side == s);
-    let mixed = has(Side::Internal) && has(Side::External);
-    let ds: Vec<f64> = picks
+    let sides: Vec<(f64, Side)> = picks.iter().map(|p| (p.diameter, p.side)).collect();
+    if let Some(diameter) = matching_diameter(&sides) {
+        return Reference::Uniform {
+            diameter,
+            mixed: true,
+        };
+    }
+    let first = picks[0].diameter;
+    if picks
         .iter()
-        .filter(|p| !mixed || p.side == Side::External)
-        .map(|p| p.diameter)
-        .collect();
-    let first = ds[0];
-    if ds
-        .iter()
-        .all(|d| (d - first).abs() <= 1e-6 * first.max(1.0))
+        .all(|p| (p.diameter - first).abs() <= 1e-6 * first.max(1.0))
     {
         Reference::Uniform {
             diameter: first,
-            mixed,
+            mixed: false,
         }
-    } else if mixed {
-        Reference::MixedConflict
     } else {
         Reference::Varied
     }
@@ -167,11 +191,6 @@ pub fn auto_preview(picks: &[Pick]) -> AutoPreview {
     let (diameter, mixed) = match reference(picks) {
         Reference::None => return AutoPreview::Refused("Pick cylindrical faces first.".into()),
         Reference::Varied => return AutoPreview::PerFace,
-        Reference::MixedConflict => {
-            return AutoPreview::Refused(
-                "Mixed Auto matching needs external cylinders of one diameter. Pick a matching group or use Manual.".into(),
-            )
-        }
         Reference::Uniform { diameter, mixed } => (diameter, mixed),
     };
     let size = match suggest_nominal_blank(diameter, None) {
@@ -574,12 +593,6 @@ pub fn patches(
             );
             set("pitch", json!({ "default": "auto" }));
         }
-        Reference::MixedConflict => {
-            set(
-                "diameter",
-                json!({"hint": "The picked external cylinders differ: enter the nominal size they share."}),
-            );
-        }
         Reference::None => {}
     }
     Value::Object(out)
@@ -647,14 +660,24 @@ mod tests {
             auto_preview(&[pick(20.0, Side::External), pick(10.0, Side::External)]),
             AutoPreview::PerFace
         );
-        assert!(matches!(
+        // Shafts of different sizes with a hole: no matching group, each face on its own.
+        assert_eq!(
             auto_preview(&[
                 pick(20.0, Side::External),
                 pick(24.0, Side::External),
                 pick(20.0, Side::Internal)
             ]),
-            AutoPreview::Refused(_)
-        ));
+            AutoPreview::PerFace
+        );
+        // A 35 mm hole cannot take a 67 mm shaft's thread: separate parts, sized separately.
+        assert_eq!(
+            auto_preview(&[pick(67.0, Side::External), pick(35.0, Side::Internal)]),
+            AutoPreview::PerFace
+        );
+        let group = |i: f64| matching_diameter(&[(60.0, Side::External), (i, Side::Internal)]);
+        assert_eq!(group(57.0), Some(60.0));
+        assert_eq!(group(61.0), Some(60.0));
+        assert_eq!(group(62.0), None);
         match auto_preview(&[pick(3.0, Side::Internal)]) {
             AutoPreview::Uniform {
                 internal_clearance: Some(c),
@@ -686,11 +709,17 @@ mod tests {
         // Mixed group: the external diameter is the shared nominal.
         let mixed = patches(
             &values,
-            Ok(vec![pick(57.0, Side::Internal), pick(35.0, Side::External)]),
+            Ok(vec![pick(33.0, Side::Internal), pick(35.0, Side::External)]),
             None,
         );
         assert_eq!(mixed["diameter"]["default"], "35");
         assert_eq!(mixed["pitch"]["default"], "3.5");
+        let separate = patches(
+            &values,
+            Ok(vec![pick(35.0, Side::Internal), pick(67.0, Side::External)]),
+            None,
+        );
+        assert_eq!(separate["diameter"]["default"], "auto");
         // Different separate sizes: each sized at Run.
         let varied = patches(
             &values,
