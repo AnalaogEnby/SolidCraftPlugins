@@ -1,0 +1,47 @@
+{
+  "entry": "plugs-for-holes",
+  "design": "front-mesh.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "front",
+        "index": 0,
+        "point": [
+          50,
+          0,
+          3.5
+        ]
+      }
+    ],
+    "holes": [
+      {
+        "type": "face",
+        "body": "front",
+        "index": 0,
+        "point": [
+          8,
+          3,
+          10
+        ]
+      },
+      {
+        "type": "face",
+        "body": "front",
+        "index": 0,
+        "point": [
+          90,
+          4,
+          10
+        ]
+      }
+    ],
+    "one_body": true,
+    "name": "Two plugs"
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    }
+  }
+}

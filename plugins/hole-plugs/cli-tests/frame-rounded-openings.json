@@ -1,0 +1,29 @@
+{
+  "entry": "plugs-for-holes",
+  "design": "frame-solid.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "Frame",
+        "index": 11,
+        "point": [
+          50,
+          0.07,
+          2
+        ]
+      }
+    ],
+    "clearance": 0.2
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    },
+    "reply": {
+      "result": {
+        "plugs": 2
+      }
+    }
+  }
+}

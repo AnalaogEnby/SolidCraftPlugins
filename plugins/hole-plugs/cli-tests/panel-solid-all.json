@@ -1,0 +1,9 @@
+{
+  "entry": "plugs-for-holes",
+  "design": "panel-solid.sc",
+  "params": {
+    "face": [{"type": "face", "body": "Panel", "index": 0, "point": [40, 28.5, 8]}],
+    "clearance": 0.2
+  },
+  "expect": {"model": {"body_count": 21}}
+}

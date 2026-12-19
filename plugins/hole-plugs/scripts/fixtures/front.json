@@ -1,0 +1,382 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 100,
+   "width": 10,
+   "height": 30,
+   "corner": [
+    0,
+    0,
+    0
+   ],
+   "body_name": "Front"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "x_dir": [
+     1,
+     0,
+     0
+    ],
+    "y_dir": [
+     0,
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    8,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    16,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    24,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    32,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    40,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    48,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    56,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    64,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    72,
+    7
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    12,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    20,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    28,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    36,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    44,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    52,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    60,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    68,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    76,
+    14
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    8,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    16,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    24,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    32,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    40,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    48,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    56,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    64,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    72,
+    21
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 6,
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Front"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0,
+     0,
+     0
+    ],
+    "x_dir": [
+     1,
+     0,
+     0
+    ],
+    "y_dir": [
+     0,
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "command": "sketch.polygon.inscribed",
+  "params": {
+   "center": [
+    90,
+    10
+   ],
+   "sides": 6,
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.polygon.inscribed",
+  "params": {
+   "center": [
+    90,
+    21
+   ],
+   "sides": 6,
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 4,
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Front"
+   ]
+  }
+ }
+]

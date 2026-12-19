@@ -5,12 +5,59 @@ to its releases.
 
 | Plugin | Version | SolidCraft | Releases |
 |---|---|---|---|
+| [Hole Plugs](#hole-plugs) | 0.1.2 | 0.67.0 or later | [all Hole Plugs releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Hole+Plugs%22&expanded=true) |
 | [STL2SKETCH](#stl2sketch) | 0.1.1 | 0.67.0 or later | [all STL2SKETCH releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=STL2SKETCH&expanded=true) |
 | [Printable Threads](#printable-threads) | 0.4.0 | 0.67.0 or later (0.3.0: 0.42.0 only) | [all Printable Threads releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) |
 
-Every release carries the plugin name in its title ("STL2SKETCH 0.1.1", "Printable Threads 0.3.0")
-and in its tag (`stl2sketch-v<version>` or `printable-threads-v<version>`). The links above search
+Every release carries the plugin name in its title ("Hole Plugs 0.1.2", "STL2SKETCH 0.1.1",
+"Printable Threads 0.3.0") and in its tag (`hole-plugs-v<version>`, `stl2sketch-v<version>` or
+`printable-threads-v<version>`). The links above search
 the release list for the plugin name; GitHub's release search covers titles and notes, not tags.
+
+---
+
+## Hole Plugs
+
+Make new bodies that fit the holes of a part, smaller by a clearance you choose, so they can be
+printed and pushed in. Works on imported STL meshes and solid bodies.
+
+Tested in the SolidCraft 0.68 dialog on a real design (inserts for the bays of a server front)
+and by host tests on SolidCraft 0.67.0 and 0.68.0. Not yet checked in print.
+
+**Releases:** [all Hole Plugs releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Hole+Plugs%22&expanded=true)
+
+### Install
+
+1. Download `solidcraft-hole-plugs-0.1.2.zip` from the Hole Plugs 0.1.2 release (link above).
+2. In SolidCraft (**0.67.0** or later) open **File › Plugins…** and choose **Install plugin…**.
+3. Pick the ZIP and confirm the approval.
+4. The **Hole plugs** button appears in the Model tab under **Plugins**.
+
+### Use
+
+1. Click **Hole plugs**.
+2. Click the flat side the holes open into, between the holes.
+3. Optionally click into the holes that should get a plug (empty: all holes in that side).
+4. Set the **Clearance (per side)**, default 0.2 mm. Leave **Depth** at 0 to measure each hole.
+5. Press **Create plugs**.
+
+Every hole gets a body `Plug`, `Plug (2)`, ... reaching to the hole's bottom (or through the part).
+The clearance is the design parameter `plug_clearance`; change it in **Parameters** and all plugs
+follow. One Undo removes everything.
+
+More: [guide](plugins/hole-plugs/GUIDE.md) ·
+[technical README](plugins/hole-plugs/README.md) ·
+[changelog](plugins/hole-plugs/CHANGELOG.md)
+
+### Build and check
+
+```sh
+bash tools/bootstrap.sh
+cd plugins/hole-plugs
+bash scripts/check.sh
+bash build.sh          # dist/solidcraft-hole-plugs-<version>.zip
+SOLIDCRAFT_CLI=/absolute/path/solidcraft-cli bash scripts/cli-test.sh
+```
 
 ---
 
@@ -143,7 +190,7 @@ under `examples/`.
 
 ---
 
-## Both plugins
+## All plugins
 
 ### Requirements
 
@@ -165,6 +212,7 @@ the workflow with action **update-notes**; it only replaces the notes of that ve
 
 ### Layout
 
+- `plugins/hole-plugs/`: Hole Plugs, its own Rust crate with manifest, WIT, host tests and docs.
 - `plugins/stl2sketch/`: STL2SKETCH, its own Rust crate with manifest, WIT, tests and docs.
 - `plugins/printable-threads/`: Printable Threads, Rust source, manifest, WIT, tests and docs.
 - `tools/`: setup, original-release preparation and host test launcher.
