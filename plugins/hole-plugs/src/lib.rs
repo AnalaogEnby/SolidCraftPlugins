@@ -36,14 +36,15 @@ pub trait Runner {
 pub const ENTRY: &str = "plugs-for-holes";
 pub const DEFAULT_CLEARANCE: f64 = 0.2;
 pub const MAX_CLEARANCE: f64 = 5.0;
-pub const DEFAULT_INSET: f64 = 0.05;
+/// Depth (mm) below the side of the section that finds the holes.
+pub const FIND_INSET: f64 = 0.05;
 pub const MAX_INSET: f64 = 5.0;
 pub const MAX_LENGTH: f64 = 10_000.0;
 /// How far (mm) the section line through the pick may lie from the pick point.
-const ON_SURFACE_TOL: f64 = 0.05;
+const ON_SURFACE_TOL: f64 = 0.1;
 /// |t3 · n| above this means the picked surface is not flat at the pick.
-const FLATNESS_TOL: f64 = 2e-3;
-const AXIS_SNAP_TOL: f64 = 1e-6;
+const FLATNESS_TOL: f64 = 0.02;
+const AXIS_SNAP_TOL: f64 = 1e-4;
 /// Section crossings closer than this (mm) to the picked side count as the side itself.
 const SURFACE_TOL: f64 = 0.01;
 /// The most cross sections the depth measurement may cost (5 host calls each).
@@ -54,6 +55,12 @@ const MAX_SHAPED_HOLES: usize = 60;
 const MAX_HOLES: usize = 2000;
 /// A pick counts for a hole when it lies inside it or this close (mm) to its outline.
 const PICK_TOL: f64 = 0.5;
+/// A hole wall in a cross section lies this close (mm) to where the hole outline crosses it.
+const WALL_TOL: f64 = 0.5;
+/// Hole outlines smaller than this (mm²) are left out.
+const MIN_HOLE_AREA: f64 = 1.0;
+/// A plug must keep at least this half width (mm) after the clearance.
+const MIN_PLUG_HALF: f64 = 0.1;
 
 /// Generic probe plane normals: never parallel to the axis-aligned or 45° faces CAD parts
 /// usually have, so each probe plane crosses the picked side in a line through the pick.
@@ -65,6 +72,7 @@ fn probe_normals() -> [V3; 3] {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Pick {
     pub body: String,
+    pub index: Option<u64>,
     pub point: V3,
 }
 
@@ -101,7 +109,11 @@ fn parse_face_item(field: &str, item: &Value) -> Result<Pick, Error> {
         .get("point")
         .and_then(vec3)
         .ok_or_else(|| invalid(field, "A pick has no point on the face."))?;
-    Ok(Pick { body, point })
+    Ok(Pick {
+        body,
+        index: item.get("index").and_then(Value::as_u64),
+        point,
+    })
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -114,7 +126,8 @@ pub struct Inputs {
     pub stick_out: f64,
     pub bottom_gap: f64,
     pub one_body: bool,
-    pub inset: f64,
+    /// None: automatic (middle of the shallowest hole).
+    pub inset: Option<f64>,
     pub name: Option<String>,
 }
 
@@ -191,13 +204,13 @@ pub fn parse_inputs(params: &Value) -> Result<Inputs, Error> {
     };
     let stick_out = ranged(params, "stick_out", 0.0, 0.0, MAX_LENGTH)?;
     let bottom_gap = ranged(params, "bottom_gap", 0.0, 0.0, MAX_LENGTH)?;
-    let inset = match number(params, "inset", DEFAULT_INSET)? {
-        Some(v) if v.is_finite() && v > 0.0 && v <= MAX_INSET => v,
-        None => DEFAULT_INSET,
+    let inset = match number(params, "inset", 0.0)? {
+        None | Some(0.0) => None,
+        Some(v) if v.is_finite() && v > 0.0 && v <= MAX_INSET => Some(v),
         Some(_) => {
             return Err(invalid(
                 "inset",
-                format!("Section depth must be above 0 and at most {MAX_INSET} mm."),
+                format!("Section depth must be 0 (automatic) or up to {MAX_INSET} mm."),
             ))
         }
     };
@@ -371,13 +384,14 @@ fn section<R: Runner>(
 }
 
 /// The section curve through the probe origin and its tangent, in world coordinates.
-fn tangent_at_origin(u: V3, v: V3, curves: &[Curve]) -> Option<(f64, V3)> {
+/// Also the length of that curve, which says how far the flat stretch through the pick reaches.
+fn tangent_at_origin(u: V3, v: V3, curves: &[Curve]) -> Option<(f64, V3, f64)> {
     let best = curves
         .iter()
-        .filter_map(|c| c.closest([0.0, 0.0]))
+        .filter_map(|c| c.closest([0.0, 0.0]).map(|(d, t)| (d, t, c.length())))
         .min_by(|a, b| a.0.total_cmp(&b.0))?;
     let t = best.1;
-    Some((best.0, add(scale(u, t[0]), v, t[1])))
+    Some((best.0, add(scale(u, t[0]), v, t[1]), best.2))
 }
 
 /// Plane of the picked flat side: unit normal pointing out of the material, and its offset
@@ -397,18 +411,21 @@ pub fn find_side_plane<R: Runner>(r: &mut R, body: &str, p: V3) -> Result<SidePl
     for a in probe_normals() {
         let (u, v) = frame_for(a).ok_or_else(|| invalid("face", "Degenerate probe plane."))?;
         let curves = plain(&section(r, body, p, u, v)?);
-        let (dist, t) =
+        let (dist, t, len) =
             tangent_at_origin(u, v, &curves).ok_or_else(|| invalid("face", NOT_FLAT))?;
         if dist > ON_SURFACE_TOL {
             return Err(invalid("face", NOT_FLAT));
         }
-        tangents.push(t);
+        tangents.push((len, t));
         if first.is_none() {
             first = Some((u, v, curves));
         }
     }
-    let n = norm(cross(tangents[0], tangents[1])).ok_or_else(|| invalid("face", NOT_FLAT))?;
-    if dot(n, tangents[2]).abs() > FLATNESS_TOL {
+    // Between dense holes the flat stretches are short and a short fitted line can tilt a
+    // little: take the normal from the two longest stretches, the shortest only checks it.
+    tangents.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let n = norm(cross(tangents[0].1, tangents[1].1)).ok_or_else(|| invalid("face", NOT_FLAT))?;
+    if dot(n, tangents[2].1).abs() > FLATNESS_TOL {
         return Err(invalid("face", NOT_FLAT));
     }
     let n = snap_axis(n, AXIS_SNAP_TOL);
@@ -418,6 +435,36 @@ pub fn find_side_plane<R: Runner>(r: &mut R, body: &str, p: V3) -> Result<SidePl
         normal: n,
         offset: dot(n, p),
     })
+}
+
+/// The plane of a flat face of a solid (B-rep) body, straight from `model.faces`: its outward
+/// normal and a point exactly on it. A click on a solid's face can land a little off the exact
+/// surface, so the probe sections are only used for mesh bodies. `None` for mesh faces.
+fn exact_plane<R: Runner>(r: &mut R, pick: &Pick) -> Result<Option<SidePlane>, Error> {
+    let Some(index) = pick.index else {
+        return Ok(None);
+    };
+    let faces = r.run("model.faces", json!({ "body": pick.body }))?;
+    let Some(face) = faces.get("faces").and_then(Value::as_array).and_then(|l| {
+        l.iter()
+            .find(|f| f.get("index").and_then(Value::as_u64) == Some(index))
+    }) else {
+        return Ok(None);
+    };
+    if face.get("exact").and_then(Value::as_bool) != Some(true) {
+        return Ok(None);
+    }
+    let normal = face
+        .get("plane_normal")
+        .and_then(vec3)
+        .and_then(norm)
+        .ok_or_else(|| invalid("face", "Pick a flat face: this face is curved."))?;
+    let on = face.get("point").and_then(vec3).unwrap_or(pick.point);
+    let n = snap_axis(normal, AXIS_SNAP_TOL);
+    Ok(Some(SidePlane {
+        normal: n,
+        offset: dot(n, on),
+    }))
 }
 
 /// Flip `n` so it points out of the material: in the first probe's section, a step along the
@@ -475,6 +522,89 @@ impl Loop {
         [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0]
     }
     /// Half of the loop's smaller extent.
+    /// Enclosed area (mm²).
+    pub fn area(&self) -> f64 {
+        (self
+            .polygon
+            .windows(2)
+            .map(|w| w[0][0] * w[1][1] - w[1][0] * w[0][1])
+            .sum::<f64>()
+            / 2.0)
+            .abs()
+    }
+    /// Whether every part of the outline is wider than `2 * half`: no point of it comes closer
+    /// than that to a stretch of the outline more than a little way along from it. An inward
+    /// offset by `half` cannot pass a narrower neck.
+    pub fn wider_than(&self, half: f64) -> bool {
+        if self.polygon.len() < 4 {
+            return false;
+        }
+        // Points no further apart than `half`, so long straight sides are checked along their
+        // length, not only at their ends (bounded for huge outlines).
+        let perimeter: f64 = self
+            .polygon
+            .windows(2)
+            .map(|w| ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt())
+            .sum();
+        let step = half.max(perimeter / 3000.0).max(1e-3);
+        let mut dense: Vec<V2> = Vec::new();
+        for w in self.polygon.windows(2) {
+            let l = ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt();
+            let k = ((l / step).ceil() as usize).max(1);
+            for t in 0..k {
+                let f = t as f64 / k as f64;
+                dense.push([
+                    w[0][0] + f * (w[1][0] - w[0][0]),
+                    w[0][1] + f * (w[1][1] - w[0][1]),
+                ]);
+            }
+        }
+        if let Some(&last) = self.polygon.last() {
+            dense.push(last);
+        }
+        let pts = &dense;
+        // Arc length at every vertex.
+        let mut along = Vec::with_capacity(pts.len());
+        let mut acc = 0.0;
+        along.push(0.0);
+        for w in pts.windows(2) {
+            acc += ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt();
+            along.push(acc);
+        }
+        let total = acc;
+        let skip = (4.0 * half).max(1e-3);
+        let gap = |a: f64, b: f64| {
+            let d = (a - b).abs();
+            d.min(total - d)
+        };
+        // The last point repeats the first.
+        for (i, p) in pts.iter().enumerate().take(pts.len() - 1) {
+            for (j, w) in pts.windows(2).enumerate() {
+                let d_along = gap(along[j], along[i]).min(gap(along[j + 1], along[i]));
+                if d_along <= skip {
+                    continue;
+                }
+                if segment_distance(w[0], w[1], *p) < 2.0 * half {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    /// Rough inner radius, 2·area/perimeter: exact for a circle, near zero for a sliver.
+    pub fn inner_radius(&self) -> f64 {
+        let perimeter: f64 = self
+            .polygon
+            .windows(2)
+            .map(|w| ((w[1][0] - w[0][0]).powi(2) + (w[1][1] - w[0][1]).powi(2)).sqrt())
+            .sum();
+        if perimeter <= 0.0 {
+            0.0
+        } else {
+            2.0 * self.area() / perimeter
+        }
+    }
     fn half_size(&self) -> f64 {
         let (lo, hi) = self.bbox();
         ((hi[0] - lo[0]).min(hi[1] - lo[1]) / 2.0).max(0.0)
@@ -645,9 +775,13 @@ pub fn chain_polygon(curves: &[Curve]) -> Vec<V2> {
     poly
 }
 
-/// The loops that bound holes: those inside an odd number of other loops (the outermost outline
-/// bounds material, a loop inside it a hole, a loop inside that an island, and so on).
-pub fn hole_loops(loops: &[Loop]) -> Vec<Loop> {
+/// The loops that bound holes. `pick` is a point of the picked side (material) in sketch
+/// coordinates. Inside a loop the even-odd parity of the loops around flips; a loop is a hole
+/// when the parity just inside it differs from the parity at the pick. This also works when the
+/// part's outer outline does not close in the section (a frame open to one side, a fit gap):
+/// then the pick is inside no loop and every outermost loop is a hole.
+pub fn hole_loops(loops: &[Loop], pick: V2) -> Vec<Loop> {
+    let pick_parity = loops.iter().filter(|o| o.contains(pick)).count() % 2;
     loops
         .iter()
         .enumerate()
@@ -655,12 +789,12 @@ pub fn hole_loops(loops: &[Loop]) -> Vec<Loop> {
             let Some(&p) = l.polygon.first() else {
                 return false;
             };
-            let depth = loops
+            let around = loops
                 .iter()
                 .enumerate()
                 .filter(|(j, o)| j != i && o.contains(p))
                 .count();
-            depth % 2 == 1
+            (around + 1) % 2 != pick_parity
         })
         .map(|(_, l)| l.clone())
         .collect()
@@ -756,12 +890,47 @@ pub fn depth_from_section(curves: &[Curve], span: (f64, f64)) -> Option<f64> {
     if let Some(f) = floors.iter().copied().min_by(f64::total_cmp) {
         return Some(f);
     }
-    // Through hole: material beside the hole runs from the side down to its far face.
-    [0.1, 0.3, 0.05]
-        .iter()
-        .flat_map(|d| [a - d, b + d])
-        .filter_map(|u| first_below(curves, u))
-        .min_by(f64::total_cmp)
+    // Through hole: material beside the hole runs from the side down to its far face. Read the
+    // first stretch of material along a line just beside the hole (a rounded edge makes the line
+    // enter the material a little below the side).
+    for d in [0.1, 0.05, 0.3] {
+        let runs: Vec<f64> = [a - d, b + d]
+            .iter()
+            .filter_map(|&u| first_material_bottom(curves, u))
+            .collect();
+        if let Some(t) = runs.into_iter().min_by(f64::total_cmp) {
+            return Some(t);
+        }
+    }
+    // The section does not close around the wall (SolidCraft can leave a long wall's far end
+    // open): take how far both walls of the hole reach down.
+    let reach = |at: f64| -> Option<f64> {
+        curves
+            .iter()
+            .flat_map(Curve::polyline)
+            .filter(|p| (p[0] - at).abs() < WALL_TOL && p[1] < -SURFACE_TOL)
+            .map(|p| -p[1])
+            .max_by(f64::total_cmp)
+    };
+    match (reach(a), reach(b)) {
+        (Some(x), Some(y)) => Some(x.min(y)),
+        (x, y) => x.or(y),
+    }
+}
+
+/// Along `u == at`, coming down from above the side (air), the depth where the first stretch of
+/// material ends.
+fn first_material_bottom(curves: &[Curve], at: f64) -> Option<f64> {
+    let mut xs = vertical_crossings(curves, at);
+    xs.reverse(); // from the top down
+    let mut inside = false;
+    for v in xs {
+        if inside && v < -SURFACE_TOL {
+            return Some(-v);
+        }
+        inside = !inside;
+    }
+    None
 }
 
 /// Where the hole outline crosses the line `coord[axis] == at`: the stretch around its center.
@@ -815,7 +984,10 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
         None => free_name("Hole plugs", &names.features, " ")?,
     };
 
-    let side = find_side_plane(r, &body, inp.side.point)?;
+    let side = match exact_plane(r, &inp.side)? {
+        Some(plane) => plane,
+        None => find_side_plane(r, &body, inp.side.point)?,
+    };
     let n = side.normal;
     let (x, y) = frame_for(n).ok_or_else(|| invalid("face", NOT_FLAT))?;
     let origin = scale(n, side.offset);
@@ -827,13 +999,13 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
     // The section just below the side: its hole outlines.
     let made = r.run(
         "sketch.create",
-        json!({"plane": plane(add(origin, n, -inp.inset), x, y), "project_edges": false}),
+        json!({"plane": plane(add(origin, n, -inp.inset.unwrap_or(FIND_INSET)), x, y), "project_edges": false}),
     )?;
-    let section_id = sketch_id(&made)?;
+    let mut section_id = sketch_id(&made)?;
     r.run("sketch.fit_curves_to_section", json!({ "body": body }))?;
     let inspect = r.run("sketch.inspect", json!({ "sketch": section_id }))?;
     r.run("sketch.finish", json!({}))?;
-    let curves = parse_curves(&inspect)?;
+    let mut curves = parse_curves(&inspect)?;
     if curves.is_empty() {
         return Err(invalid(
             "inset",
@@ -841,7 +1013,28 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
         ));
     }
     let loops = loops_from_inspect(&inspect, &curves)?;
-    let holes = hole_loops(&loops);
+    let all_holes = hole_loops(&loops, to_sketch(inp.side.point));
+    let found = all_holes.len();
+    // Slivers and tiny outlines (a fit artifact at a chamfer, a vent slot narrower than twice the
+    // clearance) cannot take a plug: leave them out instead of failing the offset.
+    let mut holes: Vec<Loop> = all_holes
+        .into_iter()
+        .filter(|h| {
+            h.area() >= MIN_HOLE_AREA
+                && h.inner_radius() > inp.clearance + MIN_PLUG_HALF
+                && (h.circle.is_some() || h.wider_than(inp.clearance + MIN_PLUG_HALF / 2.0))
+        })
+        .collect();
+    let too_small = found - holes.len();
+    if holes.is_empty() && found > 0 {
+        return Err(invalid(
+            "clearance",
+            format!(
+                "The {found} hole outline(s) in the picked side are too small or too narrow for a plug \
+                 with this clearance."
+            ),
+        ));
+    }
     if holes.is_empty() {
         return Err(invalid(
             "face",
@@ -857,16 +1050,6 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
     };
     if which.len() > MAX_HOLES {
         return Err(invalid("holes", "Too many holes for one run; pick fewer."));
-    }
-    let shaped = which.iter().filter(|&&i| holes[i].circle.is_none()).count();
-    if inp.clearance > 0.0 && shaped > MAX_SHAPED_HOLES {
-        return Err(invalid(
-            "holes",
-            format!(
-                "{shaped} of the holes are not round; one run handles up to {MAX_SHAPED_HOLES}. \
-                 Pick fewer holes."
-            ),
-        ));
     }
 
     // Depth of each chosen hole.
@@ -929,6 +1112,96 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
         }
     }
 
+    // The plug outlines: by default from a section through the middle of the shallowest hole, so
+    // a chamfer, countersink or rounded edge at the mouths does not make the plugs too big.
+    let candidates: Vec<f64> = match inp.inset {
+        Some(_) => Vec::new(),
+        None => {
+            let shallowest = which
+                .iter()
+                .map(|&i| depths[i])
+                .min_by(f64::total_cmp)
+                .unwrap_or(0.0);
+            // Middle first; SolidCraft's section fit can miss outlines deep in some bodies, so
+            // step back toward the mouth until every hole shows.
+            let mut c = vec![shallowest / 2.0, shallowest / 4.0];
+            c.extend([2.0, 1.0, 0.6, 0.45, 0.3, 0.2, 0.1]);
+            c.retain(|d| *d > FIND_INSET * 1.5 && *d < shallowest);
+            c.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+            c
+        }
+    };
+    let mut profile_depth = inp.inset.unwrap_or(FIND_INSET);
+    for at in candidates {
+        let made = r.run(
+            "sketch.create",
+            json!({"plane": plane(add(origin, n, -at), x, y), "project_edges": false}),
+        )?;
+        let mid_id = sketch_id(&made)?;
+        r.run("sketch.fit_curves_to_section", json!({ "body": body }))?;
+        let inspect = r.run("sketch.inspect", json!({ "sketch": mid_id }))?;
+        r.run("sketch.finish", json!({}))?;
+        let mid_curves = parse_curves(&inspect)?;
+        let mid_loops = loops_from_inspect(&inspect, &mid_curves)?;
+        let mid_holes = hole_loops(&mid_loops, to_sketch(inp.side.point));
+        let fits = |h: &Loop| {
+            h.inner_radius() > inp.clearance + MIN_PLUG_HALF
+                && (h.circle.is_some() || h.wider_than(inp.clearance + MIN_PLUG_HALF / 2.0))
+        };
+        let matched: Option<Vec<Loop>> = which
+            .iter()
+            .map(|&i| {
+                let p = holes[i].interior_point()?;
+                mid_holes
+                    .iter()
+                    .filter(|h| h.contains(p) && fits(h))
+                    .min_by(|a, b| a.area().total_cmp(&b.area()))
+                    .cloned()
+            })
+            .collect();
+        match matched {
+            Some(found) => {
+                for (&i, h) in which.iter().zip(found) {
+                    holes[i] = h;
+                }
+                r.run("timeline.delete", json!({ "feature": section_id }))?;
+                section_id = mid_id;
+                curves = mid_curves;
+                profile_depth = at;
+                break;
+            }
+            None => {
+                r.run("timeline.delete", json!({ "feature": mid_id }))?;
+            }
+        }
+    }
+    let shaped = which.iter().filter(|&&i| holes[i].circle.is_none()).count();
+    if inp.clearance > 0.0 && shaped > MAX_SHAPED_HOLES {
+        return Err(invalid(
+            "holes",
+            format!(
+                "{shaped} of the holes are not round; one run handles up to {MAX_SHAPED_HOLES}. \
+                 Pick fewer holes."
+            ),
+        ));
+    }
+    // Two holes can share one outline deeper down; give each outline one plug.
+    let mut seen: Vec<Vec<String>> = Vec::new();
+    let which: Vec<usize> = which
+        .into_iter()
+        .filter(|&i| {
+            let fresh = !seen.contains(&holes[i].ids);
+            if fresh {
+                seen.push(holes[i].ids.clone());
+            }
+            fresh
+        })
+        .collect();
+    groups.retain_mut(|g| {
+        g.1.retain(|i| which.contains(i));
+        !g.1.is_empty()
+    });
+
     // The plug sketch on the side, with the hole outlines from the section.
     let sketch_name = free_name(&format!("{feature} sketch"), &names.features, " ")?;
     let made = r.run(
@@ -981,17 +1254,34 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
             r.run(
                 "sketch.offset",
                 json!({"sketch": sketch, "curves": ids, "distance": pname}),
-            )?;
+            )
+            .map_err(|e| {
+                invalid(
+                    "clearance",
+                    format!("Offsetting the round holes: {}", e.reason),
+                )
+            })?;
         }
         for &i in which.iter().filter(|&&i| holes[i].circle.is_none()) {
             let side_pt = holes[i]
                 .interior_point()
                 .ok_or_else(|| invalid("holes", "A hole outline has no inside."))?;
-            let made = r.run(
-                "sketch.offset",
-                json!({"sketch": sketch, "curves": [map(&holes[i].ids[0])], "distance": pname,
+            let made = r
+                .run(
+                    "sketch.offset",
+                    json!({"sketch": sketch, "curves": [map(&holes[i].ids[0])], "distance": pname,
                        "side": side_pt, "chain": true}),
-            )?;
+                )
+                .map_err(|e| {
+                    let c = holes[i].center();
+                    invalid(
+                        "clearance",
+                        format!(
+                            "Offsetting the hole outline around ({:.2}, {:.2}) on the side: {}",
+                            c[0], c[1], e.reason
+                        ),
+                    )
+                })?;
             let ids: Vec<String> = made
                 .get("curves")
                 .and_then(Value::as_array)
@@ -1087,15 +1377,17 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
         "sketch": sketch_name,
         "features": features,
         "plugs": which.len(),
-        "holes_found": holes.len(),
+        "holes_found": found,
+        "holes_too_small": too_small,
         "created_bodies": bodies,
         "clearance_mm": inp.clearance,
         "clearance_parameter": param,
         "depths_mm": which.iter().map(|&i| round_mm(depths[i])).collect::<Vec<_>>(),
         "stick_out_mm": inp.stick_out,
+        "outline_depth_mm": round_mm(profile_depth),
         "normal": n,
         "notes": [
-            "Each plug is the hole's outline just below the picked side, moved inward by the clearance. Change the clearance parameter to resize every plug.",
+            "Each plug is the hole's outline at outline_depth_mm below the picked side, moved inward by the clearance. Change the clearance parameter to resize every plug.",
             "Plugs are plain new bodies; they do not follow the original if it is replaced."
         ]
     }))

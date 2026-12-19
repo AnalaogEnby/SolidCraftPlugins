@@ -36,8 +36,18 @@ fn holes_are_loops_inside_an_odd_number_of_others() {
         c: [70.0, 70.0],
         r: 4.0,
     }]);
-    let holes = hole_loops(&[outer, hole.clone(), island, round.clone()]);
+    let holes = hole_loops(&[outer, hole.clone(), island, round.clone()], [5.0, 5.0]);
     assert_eq!(holes, vec![hole, round]);
+}
+
+#[test]
+fn outlines_count_as_holes_when_the_outer_outline_is_open() {
+    // A frame whose outer outline does not close in the section: the two openings are the only
+    // loops and the pick lies in neither.
+    let a = lp(square(10.0, 10.0, 30.0));
+    let b = lp(square(50.0, 10.0, 30.0));
+    let holes = hole_loops(&[a.clone(), b.clone()], [45.0, 45.0]);
+    assert_eq!(holes, vec![a, b]);
 }
 
 #[test]
@@ -124,6 +134,41 @@ fn depth_reads_blind_floor_and_through_wall() {
 }
 
 #[test]
+fn through_depth_ignores_a_rounded_edge() {
+    // Wall 0..10 beside a through opening 10..30, 50 deep, its top edge rounded (r 0.5).
+    let mut curves = vec![
+        Curve::Line {
+            a: [0.0, 0.0],
+            b: [9.5, 0.0],
+        },
+        Curve::Arc {
+            c: [9.5, -0.5],
+            r: 0.5,
+            start: [10.0, -0.5],
+            end: [9.5, 0.0],
+        },
+        Curve::Line {
+            a: [10.0, -0.5],
+            b: [10.0, -50.0],
+        },
+        Curve::Line {
+            a: [10.0, -50.0],
+            b: [0.0, -50.0],
+        },
+        Curve::Line {
+            a: [0.0, -50.0],
+            b: [0.0, 0.0],
+        },
+    ];
+    curves.push(Curve::Line {
+        a: [30.0, 0.0],
+        b: [30.0, -50.0],
+    });
+    let d = depth_from_section(&curves, (10.0, 30.0)).unwrap();
+    assert!((d - 50.0).abs() < 1e-9, "{d}");
+}
+
+#[test]
 fn inputs_default_and_validate() {
     let face = json!([{"type": "face", "body": "B", "index": 0, "point": [1, 2, 3]}]);
     let i = parse_inputs(&json!({"face": face})).unwrap();
@@ -150,4 +195,35 @@ fn free_names_count_up() {
         free_name("plug_clearance", &[], "_").unwrap(),
         "plug_clearance"
     );
+}
+
+#[test]
+fn through_depth_from_open_walls() {
+    // Two walls of a through opening that the section leaves open at the far end (no bottom line).
+    let curves = vec![
+        Curve::Line {
+            a: [10.0, -0.5],
+            b: [10.0, -196.0],
+        },
+        Curve::Line {
+            a: [30.0, -196.0],
+            b: [30.0, -0.5],
+        },
+    ];
+    let d = depth_from_section(&curves, (10.0, 30.0)).unwrap();
+    assert!((d - 196.0).abs() < 1e-9, "{d}");
+}
+
+#[test]
+fn narrow_necks_are_found() {
+    let wide = lp(square(0.0, 0.0, 10.0));
+    assert!(wide.wider_than(0.3));
+    let p = [[0.0, 0.0], [10.0, 0.0], [10.0, 0.5], [0.0, 0.5]];
+    let slot: Vec<Curve> = (0..4)
+        .map(|i| Curve::Line {
+            a: p[i],
+            b: p[(i + 1) % 4],
+        })
+        .collect();
+    assert!(!lp(slot).wider_than(0.3));
 }

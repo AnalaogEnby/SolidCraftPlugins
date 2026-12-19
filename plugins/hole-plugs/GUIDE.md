@@ -36,7 +36,11 @@ every plug is rebuilt with the new size.
 ## Good to know
 
 - Works on STL meshes and solid bodies; the plugs are always solid bodies, ready to export.
-- The plug shape is the hole's outline just below the side (0.05 mm). If the holes have a
-  chamfer or countersink at the mouth, raise **Section depth** past it.
+- Click the face the holes open into: on an STL that is the mesh itself, on a solid body its
+  flat face. Every opening of that face counts as a hole, also big ones such as the bays of a
+  frame; use **Only these holes** to choose.
+- The plug shape is taken in the middle of the holes, so a chamfer, countersink or rounded edge
+  at the mouth does not make plugs too big. **Section depth** sets that depth by hand.
+- Outlines too small or too narrow for the clearance are left out.
 - Round holes, slots, hexagons and other outlines made of lines and arcs work.
 - A click that hits no hole, or a side without holes, stops with a message and changes nothing.

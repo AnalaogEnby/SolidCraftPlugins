@@ -258,9 +258,16 @@ round vent holes: bodies that fit the holes with a clearance option. No native S
 command does this in one step (manual route: STL to sketch, Offset the hole circles, Extrude
 as New Body; Boundary Fill refuses mesh tools).
 
-- Side plane: the STL2SKETCH probe method (copied, not shared), for meshes and solids alike.
-- Holes: section `inset` (default 0.05 mm) below the side; loops come from `sketch.inspect`
-  `profiles` (outer `curves` + `holes`); a loop inside an odd number of other loops is a hole.
+- Side plane: exact planar faces from `model.faces` (plane_normal outward, `point` on the face;
+  GUI picks on Nikki's B-rep lay 0.06-0.17 mm off the face and failed the probes). Meshes: the
+  STL2SKETCH probe method, normal from the two longest probe stretches, flatness 0.02.
+- Holes: section 0.05 mm below the side; loops come from `sketch.inspect` `profiles` (outer
+  `curves` + `holes`); hole = parity just inside the loop differs from parity at the pick (works
+  when the outer outline doesn't close, as on Nikki's Body1). Slivers/narrow loops are dropped
+  (area < 1, 2A/P or neck width vs clearance) because a failing `sketch.offset` aborts the run.
+- Plug outlines from a 2nd section at half the shallowest depth, then d/4, 2, 1, 0.6, 0.45 ...
+  0.1 mm until every hole matches: on Nikki's server_front Body1 (0.68) the fit drops all lines
+  deeper than its 0.5 mm edge fillet, so 0.45 mm wins there.
 - Depth: holes grouped into rows along sketch x or columns along y (fewer wins), one
   perpendicular section per row (plane x_dir = row direction, y_dir = side normal). Blind: the
   shallowest first crossing below the side of three lines down the hole; through: wall
@@ -272,7 +279,10 @@ as New Body; Boundary Fill refuses mesh tools).
   `profiles: [{curves: offset ids}]`, `direction: negative`, `distance2` = stick-out,
   `touching: separate|one_body`. A second extrude with an existing `body_name` falls back to
   `Body1`, so each extrude gets a free `Plug`/`Plug (n)` name from the document's bodies.
-- Verified 2026-12-19: 7 `plugin test` cases on solidcraft-cli 0.67.0 and 0.68.0 (mesh and
+- First GUI test by Nikki on 0.1.0's first build failed (off-face pick on Body1; outer outline
+  open). Fixed in the same PR and re-checked on her server_front.sc headless: Body1 front gives
+  2 bay inserts 196 mm long, the STL front 93 vent plugs + bays.
+- Verified 2026-12-19: 8 `plugin test` cases on solidcraft-cli 0.67.0 and 0.68.0 (mesh and
   solid panels, staggered rows, through hole, slot, hexagons, picks, manual depth, refusals);
   changing `plug_clearance` rebuilds the plugs. Not yet verified in the GUI or in print.
 

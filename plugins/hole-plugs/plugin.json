@@ -11,6 +11,7 @@
     "module": "plugin.wasm",
     "commands": [
       "document.inspect",
+      "model.faces",
       "parameters.add",
       "sketch.create",
       "sketch.delete",
@@ -32,15 +33,25 @@
         "name": "plugs-for-holes",
         "effect": "edit",
         "slots": [
-          {"kind": "menu", "name": "Hole Plugs", "label": "Hole plugs"},
-          {"kind": "ribbon", "name": "Model", "label": "Hole plugs"}
+          {
+            "kind": "menu",
+            "name": "Hole Plugs",
+            "label": "Hole plugs"
+          },
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "Hole plugs"
+          }
         ],
         "input_schema": {
           "type": "object",
           "title": "Hole plugs",
           "x-solidcraft-field-order": "declared",
           "x-solidcraft-submit-label": "Create plugs",
-          "required": ["face"],
+          "required": [
+            "face"
+          ],
           "properties": {
             "face": {
               "type": "array",
@@ -48,7 +59,12 @@
               "description": "Click the flat side the holes open into, between the holes and away from their edges.",
               "minItems": 1,
               "maxItems": 1,
-              "x-solidcraft-selection": {"version": 1, "accept": ["face"]}
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
             },
             "holes": {
               "type": "array",
@@ -56,7 +72,12 @@
               "description": "Optional. Click into the holes that should get a plug (their wall or bottom). Empty: every hole in the side.",
               "minItems": 0,
               "maxItems": 2000,
-              "x-solidcraft-selection": {"version": 1, "accept": ["face"]}
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
             },
             "clearance": {
               "type": "number",
@@ -110,11 +131,11 @@
             "inset": {
               "type": "number",
               "title": "Section depth",
-              "description": "How far below the side the hole outlines are taken. Raise it past a chamfer or countersink at the hole mouths.",
+              "description": "Where the plug outline is taken, below the side. 0: in the middle of the shallowest hole, past any chamfer or rounded edge at the mouths.",
               "unit": "mm",
-              "default": 0.05,
-              "exclusiveMinimum": 0,
-              "maximum": 5
+              "default": 0,
+              "maximum": 5,
+              "minimum": 0
             }
           }
         }

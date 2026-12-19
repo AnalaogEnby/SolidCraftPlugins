@@ -128,6 +128,14 @@ impl Curve {
         }
     }
 
+    /// Length of the curve (mm).
+    pub fn length(&self) -> f64 {
+        self.polyline()
+            .windows(2)
+            .map(|w| len2(sub2(w[1], w[0])))
+            .sum()
+    }
+
     /// The curve as a polyline (start to end, CCW for arcs and circles).
     pub fn polyline(&self) -> Vec<V2> {
         match *self {
