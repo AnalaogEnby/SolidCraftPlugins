@@ -21,6 +21,9 @@ the release list for the plugin name; GitHub's release search covers titles and 
 Make new bodies that fit the holes of a part, smaller by a clearance you choose, so they can be
 printed and pushed in. Works on imported STL meshes and solid bodies.
 
+Tested in the SolidCraft 0.68 dialog on a real design (inserts for the bays of a server front)
+and by host tests on SolidCraft 0.67.0 and 0.68.0. Not yet checked in print.
+
 **Releases:** [all Hole Plugs releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Hole+Plugs%22&expanded=true)
 
 ### Install

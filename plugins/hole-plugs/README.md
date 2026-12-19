@@ -5,7 +5,7 @@ printed and pushed in. Works on imported STL meshes and on solid bodies. User gu
 [GUIDE.md](GUIDE.md).
 
 - Entry: **Hole plugs** (`solidcraft-hole-plugs.plugs-for-holes`), Model tab › Plugins.
-- Requires SolidCraft **0.67.0** or later (tested on 0.67.0 and 0.68.0). WIT
+- Requires SolidCraft **0.67.0** or later (host tests on 0.67.0 and 0.68.0; 0.1.2 confirmed in the 0.68 GUI). WIT
   `craft:plugin@0.1.0`, capability `commands@0.1`.
 - Inputs: `face` (the flat side the holes open into), `holes` (optional picks inside holes),
   `clearance` (mm per side, default 0.2), `depth` (0 = measure), `bottom_gap`, `stick_out`,

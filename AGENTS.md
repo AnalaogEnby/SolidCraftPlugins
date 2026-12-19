@@ -287,6 +287,8 @@ as New Body; Boundary Fill refuses mesh tools).
   gives shared ids, but deeper sections (e.g. 98 mm in) give each curve its own end points, so
   the offset makes separate sides and no closed region. Outline candidates are therefore only
   accepted when non-circle loops are `connected` (every end id used exactly twice); 0.1.2.
+- 2026-12-19: Nikki confirmed 0.1.2 works in the GUI on her current design; released as
+  hole-plugs-v0.1.2. Not yet verified in print.
 - Verified 2026-12-19: 8 `plugin test` cases on solidcraft-cli 0.67.0 and 0.68.0 (mesh and
   solid panels, staggered rows, through hole, slot, hexagons, picks, manual depth, refusals);
   changing `plug_clearance` rebuilds the plugs. Not yet verified in the GUI or in print.
