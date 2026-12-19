@@ -1269,7 +1269,7 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
             let made = r
                 .run(
                     "sketch.offset",
-                    json!({"sketch": sketch, "curves": [map(&holes[i].ids[0])], "distance": pname,
+                    json!({"sketch": sketch, "curves": holes[i].ids.iter().map(|id| map(id)).collect::<Vec<_>>(), "distance": pname,
                        "side": side_pt, "chain": true}),
                 )
                 .map_err(|e| {
@@ -1296,9 +1296,77 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
             }
             plug_curves[i] = ids;
         }
-        // Find each circle's offset by its center and check it went inward.
-        if !circles.is_empty() {
-            let after = parse_curves(&r.run("sketch.inspect", json!({ "sketch": sketch }))?)?;
+        // Find each circle's offset by its center and check it went inward; find each other
+        // outline's offset as the smallest closed region inside it, so the extrude never names
+        // curves that do not bound a profile.
+        let shaped_holes: Vec<usize> = which
+            .iter()
+            .copied()
+            .filter(|&i| holes[i].circle.is_none())
+            .collect();
+        if !circles.is_empty() || !shaped_holes.is_empty() {
+            let after_inspect = r.run("sketch.inspect", json!({ "sketch": sketch }))?;
+            let after = parse_curves(&after_inspect)?;
+            let regions: Vec<(Vec<String>, Loop)> = after_inspect
+                .get("profiles")
+                .and_then(Value::as_array)
+                .map(|ps| {
+                    ps.iter()
+                        .filter(|p| {
+                            p.get("holes")
+                                .and_then(Value::as_array)
+                                .is_none_or(|h| h.is_empty())
+                        })
+                        .filter_map(|p| {
+                            let ids: Vec<String> = p
+                                .get("curves")?
+                                .as_array()?
+                                .iter()
+                                .filter_map(|v| v.as_str().map(str::to_string))
+                                .collect();
+                            let members: Vec<Curve> = ids
+                                .iter()
+                                .filter_map(|id| after.iter().find(|c| &c.id == id))
+                                .map(|c| c.curve.clone())
+                                .collect();
+                            (members.len() == ids.len() && !ids.is_empty()).then(|| {
+                                let polygon = chain_polygon(&members);
+                                (
+                                    ids.clone(),
+                                    Loop {
+                                        ids,
+                                        polygon,
+                                        circle: None,
+                                    },
+                                )
+                            })
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            for &i in &shaped_holes {
+                let inside = holes[i].interior_point();
+                let limit = holes[i].area() * 0.9999;
+                let found = regions
+                    .iter()
+                    .filter(|(_, l)| inside.is_some_and(|p| l.contains(p)) && l.area() < limit)
+                    .min_by(|a, b| a.1.area().total_cmp(&b.1.area()));
+                match found {
+                    Some((ids, _)) => plug_curves[i] = ids.clone(),
+                    None => {
+                        let c = holes[i].center();
+                        return Err(invalid(
+                            "clearance",
+                            format!(
+                                "SolidCraft could not offset the hole outline around ({:.2}, \
+                                 {:.2}) into a closed shape. Try a smaller clearance, or pick \
+                                 the other holes only.",
+                                c[0], c[1]
+                            ),
+                        ));
+                    }
+                }
+            }
             for &i in &circles {
                 let Some((c0, r0)) = holes[i].circle else {
                     continue;
