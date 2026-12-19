@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.1.0 – 2026-12-19
+## 0.1.1 – 2026-12-19
+
+First published version (0.1.0 was only a test build).
+
+- Fixes from the first test on a real design: plane of solid faces read from the face (a click
+  can lie off it), holes found when the outer outline does not close in the section, plug
+  outlines taken in the middle of the holes (rounded or chamfered mouths), slivers and too
+  narrow outlines left out, whole outlines offset and the plug region read from the sketch.
+
+## 0.1.0 – 2026-12-19 (test build, not released)
 
 - First version: one entry **Hole plugs** (`plugs-for-holes`) for SolidCraft 0.67.0 or later.
 - Pick the flat side the holes open into (STL mesh or solid body); every hole in it, or only

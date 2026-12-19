@@ -6,7 +6,7 @@ This repository is the development home of independent SolidCraft desktop comman
 plugins. **Printable Threads** (imported release **0.3.0** for **SolidCraft 0.42.0**; current
 source **0.4.0** for **SolidCraft 0.67.0+**, see "Port to SolidCraft 0.67" below) is described by
 most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
-SolidCraft **0.67.0+**) and **Hole Plugs** (`plugins/hole-plugs/`, 0.1.0, 0.67.0+) have their
+SolidCraft **0.67.0+**) and **Hole Plugs** (`plugins/hole-plugs/`, 0.1.1, 0.67.0+) have their
 own sections near the end. The user explicitly excluded the
 separate Texture Displacement project: do not import its source, artifacts, converter or
 dependencies.

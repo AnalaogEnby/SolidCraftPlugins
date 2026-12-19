@@ -5,11 +5,11 @@ to its releases.
 
 | Plugin | Version | SolidCraft | Releases |
 |---|---|---|---|
-| [Hole Plugs](#hole-plugs) | 0.1.0 | 0.67.0 or later | [all Hole Plugs releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Hole+Plugs%22&expanded=true) |
+| [Hole Plugs](#hole-plugs) | 0.1.1 | 0.67.0 or later | [all Hole Plugs releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Hole+Plugs%22&expanded=true) |
 | [STL2SKETCH](#stl2sketch) | 0.1.1 | 0.67.0 or later | [all STL2SKETCH releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=STL2SKETCH&expanded=true) |
 | [Printable Threads](#printable-threads) | 0.4.0 | 0.67.0 or later (0.3.0: 0.42.0 only) | [all Printable Threads releases](https://github.com/AnalaogEnby/SolidCraftPlugins/releases?q=%22Printable+Threads%22&expanded=true) |
 
-Every release carries the plugin name in its title ("Hole Plugs 0.1.0", "STL2SKETCH 0.1.1",
+Every release carries the plugin name in its title ("Hole Plugs 0.1.1", "STL2SKETCH 0.1.1",
 "Printable Threads 0.3.0") and in its tag (`hole-plugs-v<version>`, `stl2sketch-v<version>` or
 `printable-threads-v<version>`). The links above search
 the release list for the plugin name; GitHub's release search covers titles and notes, not tags.
@@ -25,7 +25,7 @@ printed and pushed in. Works on imported STL meshes and solid bodies.
 
 ### Install
 
-1. Download `solidcraft-hole-plugs-0.1.0.zip` from the Hole Plugs 0.1.0 release (link above).
+1. Download `solidcraft-hole-plugs-0.1.1.zip` from the Hole Plugs 0.1.1 release (link above).
 2. In SolidCraft (**0.67.0** or later) open **File › Plugins…** and choose **Install plugin…**.
 3. Pick the ZIP and confirm the approval.
 4. The **Hole plugs** button appears in the Model tab under **Plugins**.
