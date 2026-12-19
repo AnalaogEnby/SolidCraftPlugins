@@ -13,7 +13,7 @@ on:
         description: Plugin to release
         required: true
         type: choice
-        options: [stl2sketch, printable-threads]
+        options: [hole-plugs, stl2sketch, printable-threads]
       action:
         description: publish a new release, or update the notes of the existing one
         required: true
@@ -76,5 +76,5 @@ jobs:
         run: |
           set -euo pipefail
           latest=false
-          [ "$PLUGIN" = stl2sketch ] && latest=true
+          [ "$PLUGIN" != printable-threads ] && latest=true
           gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file "$NOTES" --latest=$latest

@@ -1,0 +1,293 @@
+[
+ {
+  "command": "solid.box",
+  "params": {
+   "length": 80,
+   "width": 30,
+   "height": 8,
+   "corner": [
+    0,
+    0,
+    0
+   ],
+   "body_name": "Panel"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0,
+     0,
+     8
+    ],
+    "x_dir": [
+     1,
+     0,
+     0
+    ],
+    "y_dir": [
+     0,
+     1,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    6,
+    6.0
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    12,
+    6.0
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    18,
+    6.0
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    24,
+    6.0
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    30,
+    6.0
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    36,
+    6.0
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    9,
+    11.2
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    15,
+    11.2
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    21,
+    11.2
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    27,
+    11.2
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    33,
+    11.2
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    39,
+    11.2
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    6,
+    16.4
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    12,
+    16.4
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    18,
+    16.4
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    24,
+    16.4
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    30,
+    16.4
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    36,
+    16.4
+   ],
+   "radius": 2.5
+  }
+ },
+ {
+  "command": "sketch.rectangle.center",
+  "params": {
+   "center": [
+    64,
+    9
+   ],
+   "corner": [
+    68,
+    11
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": 5,
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Panel"
+   ]
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0,
+     0,
+     8
+    ],
+    "x_dir": [
+     1,
+     0,
+     0
+    ],
+    "y_dir": [
+     0,
+     1,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    66,
+    22
+   ],
+   "radius": 3
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Panel"
+   ]
+  }
+ }
+]

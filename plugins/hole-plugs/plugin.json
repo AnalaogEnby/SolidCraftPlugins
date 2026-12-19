@@ -1,0 +1,124 @@
+{
+  "id": "solidcraft-hole-plugs",
+  "name": "Hole Plugs",
+  "version": "0.1.0",
+  "description": "Make new bodies that fit the holes of a part (STL mesh or solid), with a radial clearance for printing.",
+  "min_host_version": "0.67.0",
+  "capabilities": [
+    "commands@0.1"
+  ],
+  "runtime": {
+    "module": "plugin.wasm",
+    "commands": [
+      "document.inspect",
+      "parameters.add",
+      "sketch.create",
+      "sketch.delete",
+      "sketch.finish",
+      "sketch.fit_curves_to_section",
+      "sketch.inspect",
+      "sketch.offset",
+      "sketch.replace",
+      "solid.extrude",
+      "timeline.delete"
+    ],
+    "limits": {
+      "fuel": 8000000000,
+      "memory_mib": 128,
+      "deadline_ms": 30000
+    },
+    "entries": [
+      {
+        "name": "plugs-for-holes",
+        "effect": "edit",
+        "slots": [
+          {"kind": "menu", "name": "Hole Plugs", "label": "Hole plugs"},
+          {"kind": "ribbon", "name": "Model", "label": "Hole plugs"}
+        ],
+        "input_schema": {
+          "type": "object",
+          "title": "Hole plugs",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Create plugs",
+          "required": ["face"],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Flat side with the holes",
+              "description": "Click the flat side the holes open into, between the holes and away from their edges.",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {"version": 1, "accept": ["face"]}
+            },
+            "holes": {
+              "type": "array",
+              "title": "Only these holes",
+              "description": "Optional. Click into the holes that should get a plug (their wall or bottom). Empty: every hole in the side.",
+              "minItems": 0,
+              "maxItems": 2000,
+              "x-solidcraft-selection": {"version": 1, "accept": ["face"]}
+            },
+            "clearance": {
+              "type": "number",
+              "title": "Clearance (per side)",
+              "description": "How much smaller than the hole each plug is, all around. Kept as a design parameter, so you can change it later.",
+              "unit": "mm",
+              "default": 0.2,
+              "minimum": 0,
+              "maximum": 5
+            },
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "description": "0: measure each hole (to its bottom, or through the part).",
+              "unit": "mm",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "bottom_gap": {
+              "type": "number",
+              "title": "Gap at the bottom",
+              "description": "How much shorter than the hole each plug is.",
+              "unit": "mm",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "stick_out": {
+              "type": "number",
+              "title": "Stick out",
+              "description": "How far the plugs stand above the side.",
+              "unit": "mm",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "one_body": {
+              "type": "boolean",
+              "title": "All plugs in one body",
+              "description": "Off: one body per plug.",
+              "default": false
+            },
+            "name": {
+              "type": "string",
+              "title": "Feature name",
+              "description": "Empty: Hole plugs.",
+              "default": "",
+              "maxLength": 120
+            },
+            "inset": {
+              "type": "number",
+              "title": "Section depth",
+              "description": "How far below the side the hole outlines are taken. Raise it past a chamfer or countersink at the hole mouths.",
+              "unit": "mm",
+              "default": 0.05,
+              "exclusiveMinimum": 0,
+              "maximum": 5
+            }
+          }
+        }
+      }
+    ]
+  }
+}

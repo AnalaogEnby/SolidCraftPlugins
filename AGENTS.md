@@ -6,7 +6,8 @@ This repository is the development home of independent SolidCraft desktop comman
 plugins. **Printable Threads** (imported release **0.3.0** for **SolidCraft 0.42.0**; current
 source **0.4.0** for **SolidCraft 0.67.0+**, see "Port to SolidCraft 0.67" below) is described by
 most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
-SolidCraft **0.67.0+**) has its own section near the end. The user explicitly excluded the
+SolidCraft **0.67.0+**) and **Hole Plugs** (`plugins/hole-plugs/`, 0.1.0, 0.67.0+) have their
+own sections near the end. The user explicitly excluded the
 separate Texture Displacement project: do not import its source, artifacts, converter or
 dependencies.
 
@@ -248,6 +249,32 @@ with `sketch.replace` into a sketch exactly on the side (normal outward). Probes
 section sketch are deleted. Sections follow occurrence placement (world coordinates), checked
 on a moved, ungrounded component in 0.67. Validate manifests with upstream
 `craft_plugin::parse_manifest_for_version(.., "solidcraft", "0.67.0")`.
+
+## Hole Plugs (plugins/hole-plugs)
+
+Own crate `solidcraft-hole-plugs`, entry `plugs-for-holes` (slot label "Hole plugs"), WIT 0.1 /
+`commands@0.1` like STL2SKETCH. Requested by Nikki 2026-12-19 for an STL front panel with ~100
+round vent holes: bodies that fit the holes with a clearance option. No native SolidCraft
+command does this in one step (manual route: STL to sketch, Offset the hole circles, Extrude
+as New Body; Boundary Fill refuses mesh tools).
+
+- Side plane: the STL2SKETCH probe method (copied, not shared), for meshes and solids alike.
+- Holes: section `inset` (default 0.05 mm) below the side; loops come from `sketch.inspect`
+  `profiles` (outer `curves` + `holes`); a loop inside an odd number of other loops is a hole.
+- Depth: holes grouped into rows along sketch x or columns along y (fewer wins), one
+  perpendicular section per row (plane x_dir = row direction, y_dir = side normal). Blind: the
+  shallowest first crossing below the side of three lines down the hole; through: wall
+  thickness beside the hole. Max 30 rows (5 host calls each, default ceiling 256 calls).
+- Plug sketch on the side via `sketch.replace` from the section; other curves deleted.
+  `sketch.offset` with `distance` = parameter name `plug_clearance` (new design parameter):
+  all circles in one call (positive distance goes inward on fitted circles, verified after by
+  radius), other loops one call each with `side` = interior point. Extrude
+  `profiles: [{curves: offset ids}]`, `direction: negative`, `distance2` = stick-out,
+  `touching: separate|one_body`. A second extrude with an existing `body_name` falls back to
+  `Body1`, so each extrude gets a free `Plug`/`Plug (n)` name from the document's bodies.
+- Verified 2026-12-19: 7 `plugin test` cases on solidcraft-cli 0.67.0 and 0.68.0 (mesh and
+  solid panels, staggered rows, through hole, slot, hexagons, picks, manual depth, refusals);
+  changing `plug_clearance` rebuilds the plugs. Not yet verified in the GUI or in print.
 
 ## Packaging, delivery and future work
 

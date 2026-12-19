@@ -1,0 +1,21 @@
+{
+  "entry": "plugs-for-holes",
+  "design": "front-mesh.sc",
+  "params": {
+    "face": [
+      {
+        "type": "face",
+        "body": "front",
+        "index": 0,
+        "point": [
+          50,
+          5,
+          30
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}
