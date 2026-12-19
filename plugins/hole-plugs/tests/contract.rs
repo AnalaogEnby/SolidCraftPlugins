@@ -19,6 +19,7 @@ fn lp(curves: Vec<Curve>) -> Loop {
     };
     Loop {
         ids: vec![],
+        connected: true,
         polygon: chain_polygon(&curves),
         circle,
     }
@@ -226,4 +227,29 @@ fn narrow_necks_are_found() {
         })
         .collect();
     assert!(!lp(slot).wider_than(0.3));
+}
+
+#[test]
+fn loops_are_connected_only_when_curves_share_end_points() {
+    let line = |id: &str, a: &str, b: &str| IdCurve {
+        id: id.into(),
+        curve: Curve::Line {
+            a: [0.0, 0.0],
+            b: [1.0, 0.0],
+        },
+        ends: vec![a.into(), b.into()],
+    };
+    let shared = [
+        line("l1", "p1", "p2"),
+        line("l2", "p2", "p3"),
+        line("l3", "p3", "p1"),
+    ];
+    assert!(ends_connected(&shared.iter().collect::<Vec<_>>()));
+    // Deep sections give each curve its own end points: they touch but do not share ids.
+    let loose = [
+        line("l1", "p1", "p2"),
+        line("l2", "p3", "p4"),
+        line("l3", "p5", "p6"),
+    ];
+    assert!(!ends_connected(&loose.iter().collect::<Vec<_>>()));
 }

@@ -1,7 +1,7 @@
 {
   "id": "solidcraft-hole-plugs",
   "name": "Hole Plugs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Make new bodies that fit the holes of a part (STL mesh or solid), with a radial clearance for printing.",
   "min_host_version": "0.67.0",
   "capabilities": [

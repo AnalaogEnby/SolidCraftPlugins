@@ -6,7 +6,7 @@ This repository is the development home of independent SolidCraft desktop comman
 plugins. **Printable Threads** (imported release **0.3.0** for **SolidCraft 0.42.0**; current
 source **0.4.0** for **SolidCraft 0.67.0+**, see "Port to SolidCraft 0.67" below) is described by
 most of this file. **STL2SKETCH** (`plugins/stl2sketch/`, 0.1.1, targeting
-SolidCraft **0.67.0+**) and **Hole Plugs** (`plugins/hole-plugs/`, 0.1.1, 0.67.0+) have their
+SolidCraft **0.67.0+**) and **Hole Plugs** (`plugins/hole-plugs/`, 0.1.2, 0.67.0+) have their
 own sections near the end. The user explicitly excluded the
 separate Texture Displacement project: do not import its source, artifacts, converter or
 dependencies.
@@ -282,6 +282,11 @@ as New Body; Boundary Fill refuses mesh tools).
 - First GUI test by Nikki on 0.1.0's first build failed (off-face pick on Body1; outer outline
   open). Fixed in the same PR and re-checked on her server_front.sc headless: Body1 front gives
   2 bay inserts 196 mm long, the STL front 93 vent plugs + bays.
+- Later GUI tests on her current design (Body1 front without fillets): `sketch.offset` needs a
+  loop's curves in profile order AND sharing point ids. `fit_curves_to_section` near the face
+  gives shared ids, but deeper sections (e.g. 98 mm in) give each curve its own end points, so
+  the offset makes separate sides and no closed region. Outline candidates are therefore only
+  accepted when non-circle loops are `connected` (every end id used exactly twice); 0.1.2.
 - Verified 2026-12-19: 8 `plugin test` cases on solidcraft-cli 0.67.0 and 0.68.0 (mesh and
   solid panels, staggered rows, through hole, slot, hexagons, picks, manual depth, refusals);
   changing `plug_clearance` rebuilds the plugs. Not yet verified in the GUI or in print.

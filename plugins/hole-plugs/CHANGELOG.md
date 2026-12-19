@@ -1,8 +1,15 @@
 # Changelog
 
-## 0.1.1 – 2026-12-19
+## 0.1.2 – 2026-12-19
 
-First published version (0.1.0 was only a test build).
+First published version (0.1.0 and 0.1.1 were test builds).
+
+- Plug outlines are only taken from sections whose curves meet end to end. Deeper sections of
+  some solids give curves that touch without sharing points; SolidCraft could not offset those
+  ("could not offset the hole outline around ...").
+- Outline curves are handed to the offset in their profile order.
+
+## 0.1.1 – 2026-12-19 (test build, not released)
 
 - Fixes from the first test on a real design: plane of solid faces read from the face (a click
   can lie off it), holes found when the outer outline does not close in the section, plug

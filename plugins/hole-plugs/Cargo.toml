@@ -1,6 +1,6 @@
 [package]
 name = "solidcraft-hole-plugs"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Plugs that fit the holes of a body, with clearance, for SolidCraft"
 license = "MIT"

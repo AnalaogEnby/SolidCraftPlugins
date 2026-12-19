@@ -296,6 +296,8 @@ fn doc_names<R: Runner>(r: &mut R) -> Result<DocNames, Error> {
 pub struct IdCurve {
     pub id: String,
     pub curve: Curve,
+    /// Ids of the start and end points (empty for circles).
+    pub ends: Vec<String>,
 }
 
 /// The non-construction curves of a `sketch.inspect` reply.
@@ -338,7 +340,11 @@ pub fn parse_curves(inspect: &Value) -> Result<Vec<IdCurve>, Error> {
             .and_then(Value::as_str)
             .ok_or_else(bad)?
             .to_string();
-        out.push(IdCurve { id, curve });
+        let ends = ["start", "end"]
+            .iter()
+            .filter_map(|k| c.get(*k).and_then(Value::as_str).map(str::to_string))
+            .collect();
+        out.push(IdCurve { id, curve, ends });
     }
     Ok(out)
 }
@@ -500,6 +506,9 @@ pub struct Loop {
     pub polygon: Vec<V2>,
     /// Center and radius when the loop is one circle.
     pub circle: Option<(V2, f64)>,
+    /// True when the loop's curves share their end points (a circle, or every end point id used
+    /// exactly twice). Only connected loops offset as one closed outline.
+    pub connected: bool,
 }
 
 impl Loop {
@@ -685,7 +694,9 @@ pub fn loops_from_inspect(inspect: &Value, curves: &[IdCurve]) -> Result<Vec<Loo
         .get("profiles")
         .and_then(Value::as_array)
         .ok_or_else(|| invalid("face", "The section has no closed outlines."))?;
+    // Loops in the profile's own curve order (the order `sketch.offset` chains them in), each once.
     let mut keys: Vec<Vec<String>> = Vec::new();
+    let mut seen: Vec<Vec<String>> = Vec::new();
     let ids_of = |v: &Value| -> Vec<String> {
         v.as_array()
             .map(|a| {
@@ -699,8 +710,9 @@ pub fn loops_from_inspect(inspect: &Value, curves: &[IdCurve]) -> Result<Vec<Loo
         let mut add_key = |ids: Vec<String>| {
             let mut sorted = ids.clone();
             sorted.sort();
-            if !ids.is_empty() && !keys.contains(&sorted) {
-                keys.push(sorted);
+            if !ids.is_empty() && !seen.contains(&sorted) {
+                seen.push(sorted);
+                keys.push(ids);
             }
         };
         if let Some(c) = p.get("curves") {
@@ -729,13 +741,29 @@ pub fn loops_from_inspect(inspect: &Value, curves: &[IdCurve]) -> Result<Vec<Loo
             _ => None,
         };
         let polygon = chain_polygon(&members.iter().map(|m| m.curve.clone()).collect::<Vec<_>>());
+        let connected = circle.is_some() || ends_connected(&members);
         out.push(Loop {
             ids,
             polygon,
             circle,
+            connected,
         });
     }
     Ok(out)
+}
+
+/// True when every end point id of the curves appears exactly twice (the curves meet end to end).
+pub fn ends_connected(members: &[&IdCurve]) -> bool {
+    let mut ids: Vec<&String> = Vec::new();
+    for m in members {
+        if m.ends.len() != 2 {
+            return false;
+        }
+        ids.extend(m.ends.iter());
+    }
+    ids.sort();
+    ids.chunks(2).all(|c| c.len() == 2 && c[0] == c[1])
+        && ids.windows(3).all(|w| !(w[0] == w[1] && w[1] == w[2]))
 }
 
 /// The curves of one loop as a closed polygon, chained end to end (curves may come in any order
@@ -1146,6 +1174,7 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
         let mid_holes = hole_loops(&mid_loops, to_sketch(inp.side.point));
         let fits = |h: &Loop| {
             h.inner_radius() > inp.clearance + MIN_PLUG_HALF
+                && (h.circle.is_some() || h.connected)
                 && (h.circle.is_some() || h.wider_than(inp.clearance + MIN_PLUG_HALF / 2.0))
         };
         let matched: Option<Vec<Loop>> = which
@@ -1190,9 +1219,11 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
     let which: Vec<usize> = which
         .into_iter()
         .filter(|&i| {
-            let fresh = !seen.contains(&holes[i].ids);
+            let mut key = holes[i].ids.clone();
+            key.sort();
+            let fresh = !seen.contains(&key);
             if fresh {
-                seen.push(holes[i].ids.clone());
+                seen.push(key);
             }
             fresh
         })
@@ -1337,6 +1368,7 @@ pub fn execute<R: Runner>(r: &mut R, entry: &str, params: &Value) -> Result<Valu
                                         ids,
                                         polygon,
                                         circle: None,
+                                        connected: true,
                                     },
                                 )
                             })
